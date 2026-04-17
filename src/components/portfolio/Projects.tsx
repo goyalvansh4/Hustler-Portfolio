@@ -7,7 +7,7 @@ export const Projects = () => {
   return (
     <section id="projects" className="py-20 sm:py-28 relative">
       <div className="container">
-        <SectionHeader kicker="03 // projects" title="Things I've built" />
+        <SectionHeader kicker="projects" title="Things I've built" />
 
         <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {projects.map((p, i) => (

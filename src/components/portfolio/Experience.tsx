@@ -7,7 +7,7 @@ export const Experience = () => {
   return (
     <section id="experience" className="py-20 sm:py-28 relative">
       <div className="container">
-        <SectionHeader kicker="02 // experience" title="Where I've shipped" />
+        <SectionHeader kicker="experience" title="Where I've shipped" />
 
         <div className="mt-12 relative">
           <div className="absolute left-4 sm:left-6 top-2 bottom-2 w-px bg-gradient-to-b from-primary via-secondary to-transparent" />

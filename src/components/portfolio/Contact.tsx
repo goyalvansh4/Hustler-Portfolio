@@ -7,7 +7,7 @@ export const Contact = () => {
   return (
     <section id="contact" className="py-20 sm:py-28 relative">
       <div className="container">
-        <SectionHeader kicker="05 // contact" title="Let's build something" />
+        <SectionHeader kicker="contact" title="Let's build something" />
 
         <motion.div
           initial={{ opacity: 0, y: 30 }}
