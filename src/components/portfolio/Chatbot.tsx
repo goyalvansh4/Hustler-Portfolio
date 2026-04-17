@@ -191,7 +191,7 @@ export const Chatbot = () => {
                   </div>
                 </div>
               ))}
-              {loading && messages[messages.length - 1]?.role === "user" && (
+              {loading && messages[messages.length - 1]?.role === "assistant" && !messages[messages.length - 1].content && (
                 <div className="flex justify-start">
                   <div className="bg-muted rounded-2xl rounded-bl-md px-4 py-3 flex items-center gap-2">
                     <Loader2 size={14} className="animate-spin text-primary" />
