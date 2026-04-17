@@ -38,7 +38,7 @@ export const Hero = () => {
   return (
     <section
       id="home"
-      className="relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden"
+      className="relative min-h-screen flex items-center pt-20 sm:pt-24 pb-16 overflow-hidden"
     >
       <div className="absolute inset-0 grid-bg pointer-events-none" />
       <div className="absolute -top-40 -left-40 w-[480px] h-[480px] rounded-full bg-primary/10 blur-[140px] animate-pulse-glow" />

@@ -12,6 +12,14 @@ const links = [
   { href: "#contact", label: "Contact" },
 ];
 
+const scrollTo = (href: string) => {
+  const el = document.querySelector(href);
+  if (!el) return;
+  const navHeight = document.querySelector("header")?.offsetHeight ?? 64;
+  const top = el.getBoundingClientRect().top + window.scrollY - navHeight - 8;
+  window.scrollTo({ top, behavior: "smooth" });
+};
+
 export const Navbar = () => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -32,7 +40,7 @@ export const Navbar = () => {
       )}
     >
       <nav className="container flex items-center justify-between">
-        <a href="#home" className="font-mono text-base font-bold tracking-tight">
+        <a href="#home" onClick={(e) => { e.preventDefault(); scrollTo("#home"); }} className="font-mono text-base font-bold tracking-tight">
           <span className="text-gradient">vansh.dev</span>
         </a>
 
@@ -41,6 +49,7 @@ export const Navbar = () => {
             <li key={l.href}>
               <a
                 href={l.href}
+                onClick={(e) => { e.preventDefault(); scrollTo(l.href); }}
                 className="px-3.5 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors relative group"
               >
                 {l.label}
@@ -62,6 +71,7 @@ export const Navbar = () => {
           </a>
           <a
             href="#contact"
+            onClick={(e) => { e.preventDefault(); scrollTo("#contact"); }}
             className="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-gradient-primary text-primary-foreground shadow-glow-primary hover:scale-[1.04] transition-transform"
           >
             Hire me
@@ -83,7 +93,7 @@ export const Navbar = () => {
             <a
               key={l.href}
               href={l.href}
-              onClick={() => setOpen(false)}
+              onClick={(e) => { e.preventDefault(); scrollTo(l.href); setOpen(false); }}
               className="block px-4 py-3 rounded-xl text-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
             >
               {l.label}
@@ -101,7 +111,7 @@ export const Navbar = () => {
           </a>
           <a
             href="#contact"
-            onClick={() => setOpen(false)}
+            onClick={(e) => { e.preventDefault(); scrollTo("#contact"); setOpen(false); }}
             className="block text-center mt-1 px-4 py-3 rounded-xl text-sm font-semibold bg-gradient-primary text-primary-foreground"
           >
             Hire me

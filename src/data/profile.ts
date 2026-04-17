@@ -34,18 +34,18 @@ export const experience = [
     company: "Digital Umbrella",
     role: "Software Engineer",
     period: "Apr 2025 — Present",
-    location: "Roorkee, UK",
+    location: "Roorkee, Uttarakhand",
     points: [
-      "Built Cngle Link — a multi-tenant platform for creators & brands to manage digital identity, content and links with deep customization.",
       "Engineered a Theme Customization Dashboard with real-time control over typography, colors, layouts, animations and content sections.",
+      "Built Cngle Link — a multi-tenant platform for creators & brands to manage digital identity, content and links with deep customization.",
       "Designed Blinkit-style storefronts and shipped 8+ production themes for the DailyBasket e-commerce builder used by multiple businesses.",
     ],
   },
   {
     company: "Feb Tech IT",
-    role: "Frontend Developer",
+    role: "Full Stack Developer",
     period: "May 2024 — Jan 2025",
-    location: "Roorkee, UK",
+    location: "Roorkee, Uttarakhand",
     points: [
       "Migrated company website from vanilla HTML/CSS/JS to React, lifting performance and maintainability.",
       "Built Danmart Global — full e-commerce platform with 100+ products, 10+ categories, payment gateway and COD.",
@@ -58,7 +58,10 @@ export const experience = [
     period: "Earlier",
     location: "Remote",
     points: [
-      "Built end-to-end features across React, Node and databases under mentorship.",
+      "Built a full-stack Airbnb-style booking platform for hotels and restaurants, focused on local/regional listings across India.",
+      "Frontend-heavy project — integrated multiple third-party libraries for maps, calendars, carousels and UI components to match real-world product expectations.",
+      "Connected REST APIs and databases end-to-end, gaining hands-on exposure to how production applications handle data flow, auth and state.",
+      "Learned real-world patterns: API consumption, async data handling, form validation and responsive design under mentorship.",
     ],
   },
 ];
@@ -69,14 +72,14 @@ export const projects = [
     desc: "Shared expense tracker for roommates with settlements, reports & live syncing. Used daily by 5+ people.",
     stack: ["React", "Supabase", "Tailwind"],
     tag: "Live",
-    link: "#",
+    link: "https://dailyhisab.lovable.app/",
   },
   {
     title: "Hustlers — Roadmaps",
     desc: "Curated roadmaps with best resources per topic + community-written articles from any platform.",
     stack: ["Next.js", "NestJS", "Postgres"],
     tag: "Production",
-    link: "https://godevelopers.online",
+    link: "https://roadmaps.godevelopers.online/",
   },
   {
     title: "Contribution Leaderboard",
@@ -86,7 +89,7 @@ export const projects = [
     link: "https://leaderboard.godevelopers.online",
   },
   {
-    title: "Streak & Standup",
+    title: "Hustler Hub",
     desc: "Daily 10pm Jitsi standups, streak tracking & joining flow — keeps the engineering team in sync.",
     stack: ["React", "Jitsi", "NestJS"],
     tag: "Internal",
@@ -104,7 +107,7 @@ export const projects = [
     desc: "Real-time clipboard & file sync — share text, images, PDFs across devices instantly.",
     stack: ["React", "WebSockets", "Node"],
     tag: "Project",
-    link: "#",
+    link: "https://syncreal.netlify.app/",
   },
 ];
 
@@ -124,7 +127,7 @@ ABOUT VANSH:
 - Full name: Vansh Gupta. Alias: "Hustler".
 - Currently: Software Development Engineer at Digital Umbrella, Roorkee (Apr 2025 — Present).
 - Previously: Frontend Developer at Feb Tech IT, Roorkee (May 2024 — Jan 2025).
-- Before that: Full Stack Developer Intern (Remote) at Web Stack Academy.
+- Before that: Full Stack Developer Intern (Remote) at Web Stack Academy — built an Airbnb-style booking platform for hotels & restaurants (local/regional India), frontend-heavy with third-party libraries, REST APIs and DB integration.
 - Education: B.Tech CSE from Quantum University Roorkee (2024). Class XII & X from MRS Memorial School, Saharanpur (PCM in 12th).
 - Location: Roorkee, Uttarakhand, India.
 - Contact: vanshgupta7668@gmail.com, +91 76684 35747.
