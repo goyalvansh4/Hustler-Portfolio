@@ -6,7 +6,7 @@ export const About = () => {
   return (
     <section id="about" className="py-20 sm:py-28 relative">
       <div className="container">
-        <SectionHeader kicker="01 // about" title="The story so far" />
+        <SectionHeader kicker="about" title="The story so far" />
 
         <div className="grid md:grid-cols-5 gap-8 mt-12">
           <motion.div
