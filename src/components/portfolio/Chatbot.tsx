@@ -40,21 +40,16 @@ export const Chatbot = () => {
 
     const userMsg: Msg = { role: "user", content: text };
     const next = [...messages, userMsg];
-    setMessages(next);
+    setMessages([...next, { role: "assistant", content: "" }]);
     setLoading(true);
 
     let assistantSoFar = "";
     const upsert = (chunk: string) => {
       assistantSoFar += chunk;
       setMessages((prev) => {
-        const last = prev[prev.length - 1];
-        if (last?.role === "assistant" && loading === false /* placeholder */ ) {
-          // not used path
-        }
-        if (last?.role === "assistant" && prev.length > next.length) {
-          return prev.map((m, i) => (i === prev.length - 1 ? { ...m, content: assistantSoFar } : m));
-        }
-        return [...prev, { role: "assistant", content: assistantSoFar }];
+        const copy = [...prev];
+        copy[copy.length - 1] = { role: "assistant", content: assistantSoFar };
+        return copy;
       });
     };
 
