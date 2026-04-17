@@ -26,8 +26,9 @@ export const Contact = () => {
                 <span className="text-gradient">Let's talk.</span>
               </h3>
               <p className="mt-3 text-muted-foreground leading-relaxed">
-                I'm open to full-time roles, freelance work, and interesting collaborations.
-                If you want to build something — or just want to say hi — my inbox is open.
+                I'm open to full-time roles, freelance work, and interesting
+                collaborations. If you want to build something — or just want to
+                say hi — my inbox is open.
               </p>
               <div className="mt-7 space-y-3.5 text-sm">
                 <a
@@ -52,17 +53,29 @@ export const Contact = () => {
             </div>
 
             <div className="flex flex-col gap-3">
+              <div className="grid grid-cols-3 gap-3">
+                <SocialBtn
+                  href={profile.socials.github}
+                  icon={<Github size={17} />}
+                  label="GitHub"
+                />
+                <SocialBtn
+                  href={profile.socials.linkedin}
+                  icon={<Linkedin size={17} />}
+                  label="LinkedIn"
+                />
+                <SocialBtn
+                  href={profile.socials.instagram}
+                  icon={<Instagram size={17} />}
+                  label="Instagram"
+                />
+              </div>
               <a
                 href={`mailto:${profile.email}`}
-                className="px-6 py-4 rounded-2xl bg-gradient-primary text-primary-foreground font-semibold text-center shadow-glow-primary hover:scale-[1.02] transition-transform text-sm"
+                className="px-2 py-4 rounded-2xl bg-gradient-primary text-primary-foreground font-semibold text-center shadow-glow-primary hover:scale-[1.02] transition-transform text-sm"
               >
                 Send me an email →
               </a>
-              <div className="grid grid-cols-3 gap-3">
-                <SocialBtn href={profile.socials.github} icon={<Github size={17} />} label="GitHub" />
-                <SocialBtn href={profile.socials.linkedin} icon={<Linkedin size={17} />} label="LinkedIn" />
-                <SocialBtn href={profile.socials.instagram} icon={<Instagram size={17} />} label="Instagram" />
-              </div>
             </div>
           </div>
         </motion.div>
