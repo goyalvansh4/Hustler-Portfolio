@@ -18,7 +18,7 @@ ABOUT VANSH:
 SKILLS: JavaScript, TypeScript, React, Next.js, NestJS, GraphQL, OpenSearch, Docker, Git/GitHub, Node.js, C++, Supabase, Tailwind.
 
 WORK HIGHLIGHTS:
-- At Digital Umbrella: built Cngle Link (multi-tenant platform for creators & brands to manage digital identity, content and links), a Theme Customizer Dashboard (no-code control over products, collections, banners and custom sections), and 6+ production-grade Blinkit-style storefront themes for the DailyBasket e-commerce builder. Currently deep in production-grade backend work — scalable APIs, clean service boundaries.
+- At Digital Umbrella: Currently building the NestJS backend for **Outlet** — a full-featured e-commerce website builder serving real users. Outlet covers: multi-tenant orgs, products, collections, inventory management, cart, wishlist, checkout flow, coupons, payment gateway integration, multiple payment methods, customer accounts, and storefront themes. Also built Cngle Link (multi-tenant platform for creators & brands), a Theme Customizer Dashboard (no-code control over products, collections, banners, custom sections), and 6+ production-grade storefront themes.
 - At Feb Tech IT: migrated company site from HTML/CSS/JS to React; built Danmart Global e-commerce (100+ products, payments, COD); built internal CRM (employees, attendance, salary, leaves, tasks).
 
 PROJECTS / "HUSTLERS" INITIATIVE (founded by Vansh, 5+ live services):

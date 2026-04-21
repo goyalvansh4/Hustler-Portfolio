@@ -72,7 +72,7 @@ export const Contact = () => {
               </div>
               <a
                 href={`mailto:${profile.email}`}
-                className="px-2 py-4 rounded-2xl bg-gradient-primary text-primary-foreground font-semibold text-center shadow-glow-primary hover:scale-[1.02] transition-transform text-sm"
+                className="px-2 py-4 rounded-2xl bg-gradient-primary text-primary-foreground font-semibold text-center hover:scale-[1.02] transition-transform text-sm"
               >
                 Send me an email →
               </a>

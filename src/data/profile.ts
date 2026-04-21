@@ -39,6 +39,7 @@ export const experience = [
       "Engineered a Theme Customization Dashboard with real-time control over typography, colors, layouts, animations and content sections.",
       "Built Cngle Link — a multi-tenant platform for creators & brands to manage digital identity, content and links with deep customization.",
       "Designed Blinkit-style storefronts and shipped 8+ production themes for the DailyBasket e-commerce builder used by multiple businesses.",
+      "Currently building production-grade backend with NestJS — scalable REST APIs, service boundaries, guards, interceptors and modular architecture.",
     ],
   },
   {
@@ -136,7 +137,9 @@ ABOUT VANSH:
 SKILLS: JavaScript, TypeScript, React, Next.js, NestJS, GraphQL, OpenSearch, Docker, Git/GitHub, Node.js, C++, Supabase, Tailwind.
 
 WORK HIGHLIGHTS:
-- At Digital Umbrella: built Cngle Link (multi-tenant platform for creators & brands to manage digital identity, content and links), a Theme Customizer Dashboard (no-code control over products, collections, banners and custom sections), and 6+ production-grade Blinkit-style storefront themes for the DailyBasket e-commerce builder. Currently working on production-grade backend — scalable APIs, clean service boundaries.
+- At Digital Umbrella: 
+Currently building production-grade NestJS backend — scalable Graphql api's, guards, interceptors, service boundaries and modular architecture.
+Built Cngle Link (multi-tenant platform for creators & brands to manage digital identity, content and links), a Theme Customizer Dashboard (no-code control over products, collections, banners and custom sections), and 8+ production-grade Blinkit-style storefront themes for the DailyBasket e-commerce builder.
 - At Feb Tech IT: migrated company site from HTML/CSS/JS to React; built Danmart Global e-commerce (100+ products, payments, COD); built internal CRM (employees, attendance, salary, leaves, tasks).
 
 PROJECTS / "HUSTLERS" INITIATIVE (founded by Vansh, 5+ live services):
