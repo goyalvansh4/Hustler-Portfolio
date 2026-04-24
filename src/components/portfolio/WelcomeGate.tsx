@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -23,18 +23,57 @@ const slideVariants = {
 };
 
 export const WelcomeGate = ({ onEnter }: { onEnter: () => void }) => {
-  const navigate                = useNavigate();
-  const [phase, setPhase]       = useState<"welcome" | "loading">("welcome");
-  const [progress, setProgress] = useState(0);
-  const [leaving, setLeaving]   = useState(false);
+  const navigate                   = useNavigate();
+  const [phase, setPhase]          = useState<"welcome" | "loading">("welcome");
+  const [progress, setProgress]    = useState(0);
+  const [leaving, setLeaving]      = useState(false);
   const [[imgIdx, imgDir], setImg] = useState([0, 1]);
+  const [glitch, setGlitch]        = useState(false);
 
+  /* Avatar cycling */
   useEffect(() => {
     const id = setInterval(() => {
       setImg(([cur]) => [(cur + 1) % AVATAR_FRAMES.length, 1]);
     }, 1800);
     return () => clearInterval(id);
   }, []);
+
+  /* Glitch scheduler — fires every 4–7.5s, lasts 280ms */
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      t = setTimeout(() => {
+        setGlitch(true);
+        setTimeout(() => setGlitch(false), 280);
+        schedule();
+      }, 4000 + Math.random() * 3500);
+    };
+    schedule();
+    return () => clearTimeout(t);
+  }, []);
+
+  /* Mouse spotlight — RAF throttled */
+  const spotRef  = useRef<HTMLDivElement>(null);
+  const rafRef   = useRef<number | null>(null);
+  const mousePos = useRef({ x: -999, y: -999 });
+
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    mousePos.current = { x: e.clientX, y: e.clientY };
+    if (!rafRef.current) {
+      rafRef.current = requestAnimationFrame(() => {
+        if (spotRef.current) {
+          spotRef.current.style.transform =
+            `translate(${mousePos.current.x - 250}px, ${mousePos.current.y - 250}px)`;
+        }
+        rafRef.current = null;
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, [handleMouseMove]);
 
   const handleYes = () => {
     setPhase("loading");
@@ -64,19 +103,30 @@ export const WelcomeGate = ({ onEnter }: { onEnter: () => void }) => {
         >
           <div className="absolute inset-0 grid-bg opacity-40 pointer-events-none" />
 
-          {/* Uniform vignette — all 4 edges equal */}
+          {/* Uniform vignette */}
           <div className="absolute inset-0 pointer-events-none" style={{
             background: "radial-gradient(ellipse at 50% 50%, transparent 38%, hsl(222 24% 5% / 0.55) 72%, hsl(222 24% 5% / 0.85) 100%)"
           }} />
 
-          {/* Ambient glows — symmetric top-left & bottom-right */}
+          {/* Ambient glows */}
           <div className="absolute top-1/3 -left-40 w-[500px] h-[500px] rounded-full blur-[140px] pointer-events-none"
             style={{ background: "hsl(36 96% 56% / 0.07)" }} />
           <div className="absolute bottom-1/3 -right-40 w-[500px] h-[500px] rounded-full blur-[140px] pointer-events-none"
             style={{ background: "hsl(36 96% 56% / 0.07)" }} />
 
-          {/* Auto-sliding avatar background */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          {/* Mouse spotlight */}
+          <div
+            ref={spotRef}
+            className="absolute top-0 left-0 w-[500px] h-[500px] rounded-full pointer-events-none"
+            style={{
+              background: "radial-gradient(circle, hsl(36 96% 56% / 0.07) 0%, transparent 68%)",
+              willChange: "transform",
+              transition: "transform 0.08s ease-out",
+            }}
+          />
+
+          {/* Auto-sliding avatar background — mobile only */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden md:hidden">
             <AnimatePresence mode="wait" custom={imgDir}>
               <motion.img
                 key={imgIdx}
@@ -131,7 +181,22 @@ export const WelcomeGate = ({ onEnter }: { onEnter: () => void }) => {
                     </p>
                     <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight leading-tight">
                       The{" "}
-                      <span className="text-gradient">Hustler</span>
+                      <motion.span
+                        className="text-gradient inline-block"
+                        animate={glitch ? {
+                          x: [-2, 3, -1, 2, 0],
+                          filter: [
+                            "hue-rotate(0deg) brightness(1)",
+                            "hue-rotate(55deg) brightness(1.15)",
+                            "hue-rotate(-30deg) brightness(0.9)",
+                            "hue-rotate(20deg) brightness(1.1)",
+                            "hue-rotate(0deg) brightness(1)",
+                          ],
+                        } : { x: 0, filter: "hue-rotate(0deg) brightness(1)" }}
+                        transition={{ duration: 0.28, times: [0, 0.25, 0.5, 0.75, 1] }}
+                      >
+                        Hustler
+                      </motion.span>
                     </h1>
                   </motion.div>
 
@@ -152,13 +217,13 @@ export const WelcomeGate = ({ onEnter }: { onEnter: () => void }) => {
                   >
                     <button
                       onClick={handleYes}
-                      className="flex-1 py-3.5 rounded-full bg-gradient-primary text-primary-foreground font-semibold shadow-glow-primary hover:scale-[1.03] active:scale-[0.98] transition-transform text-sm"
+                      className="flex-1 py-3.5 rounded-full bg-gradient-primary text-primary-foreground font-semibold hover:scale-[1.03] active:scale-[0.97] transition-transform duration-150 text-sm"
                     >
                       Yes, let's go →
                     </button>
                     <button
                       onClick={() => navigate("/404")}
-                      className="flex-1 py-3.5 rounded-full border border-border/60 text-muted-foreground hover:border-primary/30 hover:text-foreground transition-colors text-sm"
+                      className="flex-1 py-3.5 rounded-full border border-border/60 text-muted-foreground hover:border-primary/30 hover:text-foreground transition-colors duration-150 text-sm"
                     >
                       Skip
                     </button>

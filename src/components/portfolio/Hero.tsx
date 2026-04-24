@@ -123,16 +123,16 @@ export const Hero = () => {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a href="#projects"
               onClick={(e) => { e.preventDefault(); document.querySelector("#projects")?.scrollIntoView({ behavior: "smooth" }); }}
-              className="px-6 py-3 rounded-full bg-gradient-primary text-primary-foreground font-semibold shadow-glow-primary hover:scale-[1.04] transition-transform text-sm">
+              className="px-6 py-3 rounded-full bg-gradient-primary text-primary-foreground font-semibold shadow-glow-primary hover:scale-[1.03] active:scale-[0.97] transition-transform duration-150 text-sm">
               See my work
             </a>
             <a href="#contact"
               onClick={(e) => { e.preventDefault(); document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" }); }}
-              className="px-6 py-3 rounded-full border border-border bg-card/40 hover:border-primary/60 hover:text-primary transition-colors font-medium text-sm">
+              className="px-6 py-3 rounded-full border border-border bg-card/40 hover:border-primary/60 hover:text-primary transition-colors duration-150 font-medium text-sm">
               Get in touch
             </a>
             <a href={profile.resumeUrl} target="_blank" rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full border border-border bg-card/40 hover:border-primary/60 hover:text-primary transition-colors font-medium text-sm">
+              className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full border border-border bg-card/40 hover:border-primary/60 hover:text-primary transition-colors duration-150 font-medium text-sm">
               <FileText size={14} />
               Resume
             </a>

@@ -125,7 +125,7 @@ export const Chatbot = () => {
         animate={{ scale: 1, opacity: 1 }}
         transition={{ delay: 1.2, type: "spring", stiffness: 200 }}
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-5 right-5 z-50 h-13 w-13 rounded-full bg-gradient-primary text-primary-foreground shadow-glow-primary flex items-center justify-center hover:scale-110 transition-transform"
+        className="fixed bottom-5 right-5 z-50 h-13 w-13 rounded-full bg-gradient-primary text-primary-foreground shadow-glow-primary flex items-center justify-center hover:scale-[1.07] active:scale-[0.95] transition-transform duration-150"
         style={{ height: 52, width: 52 }}
         aria-label="Open chat"
       >
@@ -224,7 +224,7 @@ export const Chatbot = () => {
                     <button
                       key={s}
                       onClick={() => send(s)}
-                      className="px-3 py-1.5 text-xs rounded-full border border-border bg-card/50 hover:border-primary/50 hover:text-primary transition-colors"
+                      className="px-3 py-1.5 text-xs rounded-full border border-border bg-card/50 hover:border-primary/50 hover:text-primary transition-colors duration-150"
                     >
                       {s}
                     </button>
@@ -249,7 +249,7 @@ export const Chatbot = () => {
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                className="h-10 w-10 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 transition-transform shadow-glow-primary"
+                className="h-10 w-10 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:scale-[1.07] active:scale-[0.95] transition-transform duration-150 shadow-glow-primary"
                 aria-label="Send"
               >
                 {loading ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}

@@ -64,7 +64,7 @@ export const Navbar = () => {
             href={profile.resumeUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm border border-border hover:border-primary/50 hover:text-primary transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm border border-border hover:border-primary/50 hover:text-primary transition-colors duration-150"
           >
             <FileText size={13} />
             Resume
@@ -72,7 +72,7 @@ export const Navbar = () => {
           <a
             href="#contact"
             onClick={(e) => { e.preventDefault(); scrollTo("#contact"); }}
-            className="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-gradient-primary text-primary-foreground shadow-glow-primary hover:scale-[1.04] transition-transform"
+            className="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-gradient-primary text-primary-foreground shadow-glow-primary hover:scale-[1.03] active:scale-[0.97] transition-transform duration-150"
           >
             Hire me
           </a>
@@ -104,7 +104,7 @@ export const Navbar = () => {
             target="_blank"
             rel="noreferrer"
             onClick={() => setOpen(false)}
-            className="flex items-center justify-center gap-2 mt-1 px-4 py-3 rounded-xl text-sm border border-border hover:border-primary/50 hover:text-primary transition-colors text-muted-foreground"
+            className="flex items-center justify-center gap-2 mt-1 px-4 py-3 rounded-xl text-sm border border-border hover:border-primary/50 hover:text-primary transition-colors duration-150 text-muted-foreground"
           >
             <FileText size={14} />
             Resume
@@ -112,7 +112,7 @@ export const Navbar = () => {
           <a
             href="#contact"
             onClick={(e) => { e.preventDefault(); scrollTo("#contact"); setOpen(false); }}
-            className="block text-center mt-1 px-4 py-3 rounded-xl text-sm font-semibold bg-gradient-primary text-primary-foreground"
+            className="block text-center mt-1 px-4 py-3 rounded-xl text-sm font-semibold bg-gradient-primary text-primary-foreground hover:scale-[1.03] active:scale-[0.97] transition-transform duration-150"
           >
             Hire me
           </a>

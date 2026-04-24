@@ -72,7 +72,7 @@ export const Contact = () => {
               </div>
               <a
                 href={`mailto:${profile.email}`}
-                className="px-2 py-4 rounded-2xl bg-gradient-primary text-primary-foreground font-semibold text-center hover:scale-[1.02] transition-transform text-sm"
+                className="px-2 py-4 rounded-2xl bg-gradient-primary text-primary-foreground font-semibold text-center hover:scale-[1.03] active:scale-[0.97] transition-transform duration-150 text-sm"
               >
                 Send me an email →
               </a>
@@ -111,7 +111,7 @@ const SocialBtn = ({
     href={href}
     target="_blank"
     rel="noreferrer"
-    className="flex flex-col items-center gap-1.5 py-3.5 rounded-xl border border-border bg-card/40 hover:border-primary/50 hover:text-primary transition-colors text-xs text-muted-foreground"
+    className="flex flex-col items-center gap-1.5 py-3.5 rounded-xl border border-border bg-card/40 hover:border-primary/50 hover:text-primary transition-colors duration-150 text-xs text-muted-foreground"
   >
     {icon}
     {label}
