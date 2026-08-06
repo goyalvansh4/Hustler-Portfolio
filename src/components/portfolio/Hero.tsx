@@ -18,15 +18,19 @@ const TICKER = [
 
 const FRAMES = ["/avatar/stand.webp", "/avatar/walk.webp", "/avatar/code.webp"];
 
-export const Hero = () => {
+/* Isolated so its ~20-40 state updates per second (one per keystroke of the
+   type/delete cycle) only re-render this small span — not the entire Hero.
+   Before this split, every keystroke re-rendered the stats row, ticker,
+   socials, CTAs and the "Vansh Gupta" heading along with it, continuously,
+   forever. That constant whole-section re-render (not a CLS-visible layout
+   shift, just React + Framer Motion re-evaluating everything on every
+   parent render) is what read as the page "jhatka" every couple seconds. */
+const Typewriter = () => {
   const reduce = useReducedMotion();
   const [text, setText] = useState("");
   const [idx, setIdx] = useState(0);
   const [deleting, setDeleting] = useState(false);
-  const [frame, setFrame] = useState(0);
 
-  /* Typewriter — types the *thing he builds*, not a job title.
-     Concrete beats generic. */
   useEffect(() => {
     if (reduce) { setText(ROLES[0]); return; }
     const word = ROLES[idx];
@@ -44,6 +48,20 @@ export const Hero = () => {
     return () => clearTimeout(t);
   }, [text, deleting, idx, reduce]);
 
+  return (
+    <span className="font-mono text-gradient t-0 sm:t-1">
+      {text}
+      <span className="text-primary animate-blink ml-0.5 font-normal">▌</span>
+    </span>
+  );
+};
+
+/* Same isolation for the avatar crossfade — its state lived in Hero too,
+   re-rendering the whole section every 6s for no reason. */
+const AvatarCrossfade = () => {
+  const reduce = useReducedMotion();
+  const [frame, setFrame] = useState(0);
+
   useEffect(() => {
     if (reduce) return;
     const id = setInterval(() => setFrame((f) => (f + 1) % FRAMES.length), 6000);
@@ -60,13 +78,49 @@ export const Hero = () => {
   }, []);
 
   return (
+    <AnimatePresence>
+      {FRAMES.map((src, i) =>
+        i === frame ? (
+          <motion.img
+            key={src}
+            src={src}
+            alt=""
+            aria-hidden
+            loading="eager"
+            decoding="async"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.5 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.1, ease: "easeInOut" }}
+            className="absolute inset-0 h-full w-full object-contain object-bottom-right select-none"
+            /* No blend mode — `screen` against a near-black page erased the
+               dark clothing entirely. Straight alpha keeps the figure read. */
+            style={{ filter: "blur(0.3px) grayscale(0.25)" }}
+          />
+        ) : null
+      )}
+    </AnimatePresence>
+  );
+};
+
+export const Hero = () => {
+  /* Used only to gate this one decorative keyframe — a media-query
+     subscription that essentially never changes value, so it doesn't
+     reintroduce the re-render churn the typewriter/avatar state caused. */
+  const reduce = useReducedMotion();
+
+  return (
     <section id="home" className="relative min-h-[100svh] flex flex-col overflow-hidden">
       {/* ---------- Backdrop ---------- */}
       <div className="absolute inset-0 z-[1] grid-bg pointer-events-none" />
       <div className="noise z-[1]" />
+      {/* Opacity-only pulse — animating `scale` on a heavily-blurred element
+          this large forces re-rasterization every frame, which is what reads
+          as screen jitter on weaker mobile GPUs. Opacity is compositor-only. */}
       <motion.div
         className="absolute -top-56 right-[-10%] w-[620px] h-[620px] rounded-full bg-primary/[0.09] blur-[150px] pointer-events-none z-[1]"
-        animate={reduce ? {} : { opacity: [0.55, 1, 0.55], scale: [1, 1.08, 1] }}
+        style={{ willChange: "opacity" }}
+        animate={reduce ? {} : { opacity: [0.55, 1, 0.55] }}
         transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
       />
       <div className="absolute -bottom-56 -left-32 w-[560px] h-[560px] rounded-full bg-secondary/[0.07] blur-[150px] pointer-events-none z-[1]" />
@@ -85,32 +139,7 @@ export const Hero = () => {
               WebkitMaskImage: "radial-gradient(ellipse 76% 84% at 56% 48%, black 22%, transparent 70%)",
             }}
           >
-            {/* No `mode="wait"` — sequencing exit-then-enter leaves a gap
-                where neither frame is visible, which reads as a flicker.
-                Both frames render as absolutely-positioned siblings and
-                cross fade in place instead. */}
-            <AnimatePresence>
-              {FRAMES.map((src, i) =>
-                i === frame ? (
-                  <motion.img
-                    key={src}
-                    src={src}
-                    alt=""
-                    aria-hidden
-                    loading="eager"
-                    decoding="async"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 0.5 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 1.1, ease: "easeInOut" }}
-                    className="absolute inset-0 h-full w-full object-contain object-bottom-right select-none"
-                    /* No blend mode — `screen` against a near-black page erased the
-                       dark clothing entirely. Straight alpha keeps the figure read. */
-                    style={{ filter: "blur(0.3px) grayscale(0.25)" }}
-                  />
-                ) : null
-              )}
-            </AnimatePresence>
+            <AvatarCrossfade />
           </div>
         </div>
       </div>
@@ -146,19 +175,25 @@ export const Hero = () => {
             </motion.h1>
 
             {/* Role line — the fixed prefix carries the identity, the typed
-                part carries the specifics. */}
+                part carries the specifics.
+
+                The <br> is unconditional (not just at sm:+) so the typed
+                role always starts its own line regardless of length. With
+                the break only applying above sm:, a short typed word sat on
+                line 1 next to "building" while a long one wrapped it to
+                line 2 — the typed text itself jumped position every few
+                keystrokes even though the paragraph's total height (fixed
+                by min-height below) never changed. That per-keystroke text
+                jump, not a container resize, was the remaining shake. */}
             <motion.p
               variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0 } }}
               transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-5 t-1 sm:t-2 font-semibold leading-snug"
+              className="mt-5 t-1 sm:t-2 font-semibold leading-snug min-h-[2.4em]"
             >
               <span className="text-foreground">Full stack engineer</span>
-              <span className="text-muted-foreground/60"> building </span>
-              <br className="hidden sm:block" />
-              <span className="font-mono text-gradient t-0 sm:t-1">
-                {text}
-                <span className="text-primary animate-blink ml-0.5 font-normal">▌</span>
-              </span>
+              <span className="text-muted-foreground/60"> building</span>
+              <br />
+              <Typewriter />
             </motion.p>
 
             <motion.p

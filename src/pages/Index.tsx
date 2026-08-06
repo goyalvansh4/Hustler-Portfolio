@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import { Navbar }      from "@/components/portfolio/Navbar";
 import { Hero }        from "@/components/portfolio/Hero";
 import { About }       from "@/components/portfolio/About";
@@ -38,7 +39,16 @@ const Index = () => {
 
   return (
     <>
-      {gateVisible && <WelcomeGate onEnter={handleGateComplete} />}
+      {/* AnimatePresence here (not just inside WelcomeGate) means React
+         keeps this in the tree until its own exit animation completes,
+         instead of yanking it out the instant gateVisible flips. Without
+         this wrapper, the gate's fixed overlay vanished and body scroll
+         unlocked in the same frame the exit fade was supposed to start —
+         the full-height page snapping into view under a still-locked
+         scroll position is what actually read as the screen jumping. */}
+      <AnimatePresence>
+        {gateVisible && <WelcomeGate key="gate" onEnter={handleGateComplete} />}
+      </AnimatePresence>
       <main className="relative">
         <Navbar />
         <Hero />

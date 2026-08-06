@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useMotionValue, useTransform, animate } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 import { LocalTimeInline } from "./LocalTime";
 
@@ -27,16 +27,16 @@ const ITINERARY = [
   "How I build",
 ];
 
-export const WelcomeGate = ({ onEnter }: { onEnter: () => void }) => {
-  const navigate = useNavigate();
+/* Isolated so its 2.6s-interval state update only re-renders this image
+   swap, not the entire gate. Before this split, `frame` lived alongside
+   `phase`/`progressMV`/`activeIdx` in WelcomeGate itself, so every avatar
+   tick re-rendered the boot sequence, step list and itinerary text too —
+   a visible "jhatka" every ~2.6s on real devices, independent of whichever
+   phase was showing. */
+const AvatarCrossfade = () => {
   const reduce = useReducedMotion();
-
-  const [phase, setPhase] = useState<"welcome" | "loading" | "handoff">("welcome");
-  const [progress, setProgress] = useState(0);
-  const [leaving, setLeaving] = useState(false);
   const [frame, setFrame] = useState(0);
 
-  /* Avatar crossfade — slow enough to feel ambient, not flickery */
   useEffect(() => {
     if (reduce) return;
     const id = setInterval(
@@ -56,6 +56,77 @@ export const WelcomeGate = ({ onEnter }: { onEnter: () => void }) => {
       img.src = src;
     });
   }, []);
+
+  return (
+    /* No `mode="wait"` — that sequences exit-then-enter, leaving a gap
+       where neither frame is visible (the flicker). Both frames render as
+       absolutely-positioned siblings and cross fade in place instead. */
+    <AnimatePresence>
+      {AVATAR_FRAMES.map((src, i) =>
+        i === frame ? (
+          <motion.img
+            key={src}
+            src={src}
+            alt=""
+            aria-hidden
+            loading="eager"
+            decoding="async"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.16 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.1, ease: "easeInOut" }}
+            className="absolute right-[-10%] bottom-0 h-[54vh] w-auto object-contain select-none
+                       sm:right-[-2%] sm:h-[64vh] md:right-[2%] md:bottom-[-2%] md:h-[74vh]"
+            style={{
+              filter: "blur(0.5px) grayscale(0.35)",
+              maskImage: "radial-gradient(ellipse 80% 85% at 55% 50%, black 20%, transparent 72%)",
+              WebkitMaskImage: "radial-gradient(ellipse 80% 85% at 55% 50%, black 20%, transparent 72%)",
+            }}
+          />
+        ) : null
+      )}
+    </AnimatePresence>
+  );
+};
+
+export const WelcomeGate = ({ onEnter }: { onEnter: () => void }) => {
+  const navigate = useNavigate();
+  const reduce = useReducedMotion();
+
+  const [phase, setPhase] = useState<"welcome" | "loading" | "handoff">("welcome");
+  const [leaving, setLeaving] = useState(false);
+
+  /* Progress lives in a MotionValue, not React state. Framer Motion's
+     `animate()` ticks this outside React's render cycle — the numeral and
+     bar width subscribe directly to it, so only those two leaf nodes
+     repaint at 60fps. Driving it through `setState` in a requestAnimationFrame
+     loop (the previous approach) re-rendered this entire component — glow
+     blobs, avatar crossfade, everything — 60 times a second, which is what
+     was actually causing the shake on real devices. */
+  const progressMV = useMotionValue(0);
+  const progressRounded = useTransform(progressMV, (v) => Math.round(v));
+  const progressPadded = useTransform(progressRounded, (v) => String(v).padStart(2, "0"));
+  /* scaleX (0–1) instead of a width percentage — width triggers layout on
+     every tick, scaleX is a compositor-only transform. Same visual result. */
+  const progressScale = useTransform(progressMV, (v) => v / 100);
+  /* Travelling highlight: track's own width isn't known here, so express
+     the offset as calc() against percentage — `x` accepts any CSS length,
+     and translateX(-100%) is folded in via calc so it's one transform, not
+     two conflicting declarations. */
+  const highlightX = useTransform(progressMV, (v) => `calc(${v}% - 4rem)`);
+
+  /* Only the step list needs a genuine re-render (it adds/removes DOM
+     nodes as steps complete), so mirror the rounded value into React state
+     — but deduped, so it commits ~15 times over 2.6s instead of 60+. */
+  const [activeIdx, setActiveIdx] = useState(0);
+  useEffect(() => {
+    const unsub = progressRounded.on("change", (v) => {
+      const idx = [...BOOT_STEPS].reverse().findIndex((s) => v >= s.at);
+      const resolved = idx === -1 ? 0 : BOOT_STEPS.length - 1 - idx;
+      setActiveIdx((prev) => (prev === resolved ? prev : resolved));
+    });
+    return unsub;
+  }, [progressRounded]);
 
   /* Pointer spotlight — desktop only, RAF-throttled */
   const spotRef = useRef<HTMLDivElement>(null);
@@ -91,26 +162,24 @@ export const WelcomeGate = ({ onEnter }: { onEnter: () => void }) => {
 
   const enter = useCallback(() => {
     setPhase("loading");
-    const start = performance.now();
-    const duration = reduce ? 600 : 2600;
+    const duration = reduce ? 0.6 : 2.6;
 
-    const tick = (now: number) => {
-      const t = Math.min((now - start) / duration, 1);
-      /* easeInOutCubic — starts eager, settles smoothly. A linear bar
-         reads as fake; this reads as work being done. */
-      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      setProgress(Math.round(eased * 100));
-      if (t < 1) { requestAnimationFrame(tick); return; }
-
-      /* Third beat: hold on the itinerary so the transition lands as a
-         handoff rather than a jump cut. Short enough not to annoy. */
-      setTimeout(() => {
-        setPhase("handoff");
-        setTimeout(() => { setLeaving(true); setTimeout(onEnter, 640); }, reduce ? 400 : 1500);
-      }, 300);
-    };
-    requestAnimationFrame(tick);
-  }, [onEnter, reduce]);
+    /* Framer's animate() drives progressMV off-React, on its own RAF loop,
+       and applies the same easeInOutCubic feel via the "easeInOut" preset —
+       eager start, smooth settle, no fake-looking linear crawl. */
+    animate(progressMV, 100, {
+      duration,
+      ease: "easeInOut",
+      onComplete: () => {
+        /* Third beat: hold on the itinerary so the transition lands as a
+           handoff rather than a jump cut. Short enough not to annoy. */
+        setTimeout(() => {
+          setPhase("handoff");
+          setTimeout(() => { setLeaving(true); setTimeout(onEnter, 640); }, reduce ? 400 : 1500);
+        }, 300);
+      },
+    });
+  }, [onEnter, reduce, progressMV]);
 
   /* Enter/Space triggers the primary action — keyboard users first */
   useEffect(() => {
@@ -121,9 +190,6 @@ export const WelcomeGate = ({ onEnter }: { onEnter: () => void }) => {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, enter]);
-
-  const activeStep = [...BOOT_STEPS].reverse().find((s) => progress >= s.at) ?? BOOT_STEPS[0];
-  const activeIdx = BOOT_STEPS.indexOf(activeStep);
 
   return (
     <AnimatePresence>
@@ -146,10 +212,15 @@ export const WelcomeGate = ({ onEnter }: { onEnter: () => void }) => {
             }}
           />
 
+          {/* Opacity-only pulse — no `scale`. Animating scale on an element
+              this large with a 150px blur forces the browser to re-rasterize
+              the blur at every step; on weaker mobile GPUs that reads as the
+              whole screen juddering, not a smooth glow. Opacity is pure
+              compositing, so this is effectively free. */}
           <motion.div
             className="absolute -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[680px] rounded-full blur-[150px] pointer-events-none"
-            style={{ background: "hsl(38 94% 58% / 0.09)" }}
-            animate={reduce ? {} : { opacity: [0.6, 1, 0.6], scale: [1, 1.07, 1] }}
+            style={{ background: "hsl(38 94% 58% / 0.09)", willChange: "opacity" }}
+            animate={reduce ? {} : { opacity: [0.6, 1, 0.6] }}
             transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
           />
           <div
@@ -172,35 +243,7 @@ export const WelcomeGate = ({ onEnter }: { onEnter: () => void }) => {
               screens it stays beside the text instead of drifting to the bezel. */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <div className="relative mx-auto h-full w-full max-w-[78rem]">
-              {/* No `mode="wait"` — that sequences exit-then-enter, leaving a
-                  gap where neither frame is visible (the flicker). Both
-                  frames render as absolutely-positioned siblings and cross
-                  fade in place instead. */}
-              <AnimatePresence>
-                {AVATAR_FRAMES.map((src, i) =>
-                  i === frame ? (
-                    <motion.img
-                      key={src}
-                      src={src}
-                      alt=""
-                      aria-hidden
-                      loading="eager"
-                      decoding="async"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 0.16 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 1.1, ease: "easeInOut" }}
-                      className="absolute right-[-10%] bottom-0 h-[54vh] w-auto object-contain select-none
-                                 sm:right-[-2%] sm:h-[64vh] md:right-[2%] md:bottom-[-2%] md:h-[74vh]"
-                      style={{
-                        filter: "blur(0.5px) grayscale(0.35)",
-                        maskImage: "radial-gradient(ellipse 80% 85% at 55% 50%, black 20%, transparent 72%)",
-                        WebkitMaskImage: "radial-gradient(ellipse 80% 85% at 55% 50%, black 20%, transparent 72%)",
-                      }}
-                    />
-                  ) : null
-                )}
-              </AnimatePresence>
+              <AvatarCrossfade />
             </div>
           </div>
 
@@ -239,7 +282,13 @@ export const WelcomeGate = ({ onEnter }: { onEnter: () => void }) => {
 
             {/* Centre stage */}
             <div className="shell flex-1 flex items-center">
-              <div className="w-full max-w-[27rem] sm:max-w-[32rem]">
+              {/* min-height reserves room for the tallest phase (welcome,
+                  with stats + CTA) directly on the box AnimatePresence is
+                  swapping content inside of. This — not the flex-1 parent
+                  above, which already fills available space regardless —
+                  is what was shrinking 430px → 262px on the phase swap and
+                  visibly re-centering/jumping the content. */}
+              <div className="w-full max-w-[27rem] sm:max-w-[32rem] min-h-[27rem] sm:min-h-[24rem]">
                 <AnimatePresence mode="wait">
 
                   {/* ============ BEAT 1 — Identity ============ */}
@@ -341,44 +390,57 @@ export const WelcomeGate = ({ onEnter }: { onEnter: () => void }) => {
                       transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
                     >
                       <div className="flex items-baseline gap-4">
-                        <p className="font-mono t-6 font-black text-gradient tnum leading-none">
-                          {String(progress).padStart(2, "0")}
-                        </p>
+                        {/* Bound straight to the MotionValue — updates on
+                            Framer's own RAF tick, never through React state,
+                            so this is the only DOM node touched per frame. */}
+                        <motion.p className="font-mono t-6 font-black text-gradient tnum leading-none">
+                          {progressPadded}
+                        </motion.p>
                         <span className="font-mono text-xl text-muted-foreground/40">%</span>
                       </div>
 
-                      {/* Progress bar with a travelling highlight */}
+                      {/* Progress bar with a travelling highlight — driven by
+                          MotionValues via `scaleX`/`x`, not `width`/`left`.
+                          Transform properties are compositor-only; width and
+                          left both force a layout recalc on every tick. */}
                       <div className="mt-8 relative h-[3px] w-full rounded-full bg-border-subtle overflow-hidden">
                         <motion.div
-                          className="absolute inset-y-0 left-0 rounded-full bg-gradient-primary"
-                          style={{ width: `${progress}%` }}
-                          transition={{ ease: "linear" }}
+                          className="absolute inset-y-0 left-0 w-full origin-left rounded-full bg-gradient-primary"
+                          style={{ scaleX: progressScale, willChange: "transform" }}
                         />
                         <motion.div
-                          className="absolute inset-y-0 w-16 rounded-full"
+                          className="absolute inset-y-0 left-0 w-16 rounded-full"
                           style={{
-                            left: `${progress}%`,
+                            x: highlightX,
                             background: "linear-gradient(90deg, hsl(40 96% 68% / 0.8), transparent)",
-                            transform: "translateX(-100%)",
+                            willChange: "transform",
                           }}
                         />
                       </div>
 
                       {/* Step list — resolved steps stay visible with a check.
                           Showing history, not just a spinner, makes the wait
-                          feel like progress instead of latency. */}
+                          feel like progress instead of latency.
+
+                          All steps render from the start (upcoming ones at
+                          opacity 0) rather than being added via `return null`
+                          — that kept the list's height growing every time a
+                          step resolved, nudging everything below it down a
+                          few px each time. Reserving the full height up
+                          front removes that continuous small shift. */}
                       <ul className="mt-8 space-y-2.5">
                         {BOOT_STEPS.map((s, i) => {
                           const done = i < activeIdx;
                           const current = i === activeIdx;
-                          if (i > activeIdx) return null;
+                          const upcoming = i > activeIdx;
                           return (
                             <motion.li
                               key={s.label}
                               initial={{ opacity: 0, x: -8 }}
-                              animate={{ opacity: done ? 0.45 : 1, x: 0 }}
+                              animate={{ opacity: upcoming ? 0 : done ? 0.45 : 1, x: 0 }}
                               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                               className="flex items-center gap-3 font-mono text-xs"
+                              aria-hidden={upcoming}
                             >
                               <span className="w-3.5 shrink-0 flex items-center justify-center">
                                 {done ? (
