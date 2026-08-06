@@ -15,7 +15,7 @@ const Index = () => {
   );
 
   useEffect(() => {
-    document.title = "Vansh Gupta — Software Engineer & Hustler";
+    document.title = "Vansh Gupta — Full Stack Engineer";
     const setMeta = (name: string, content: string) => {
       let el = document.querySelector(`meta[name="${name}"]`);
       if (!el) {
@@ -27,7 +27,7 @@ const Index = () => {
     };
     setMeta(
       "description",
-      "Vansh Gupta — Software Development Engineer at Digital Umbrella. Building multi-tenant platforms, dashboards, and developer tools with React, Next.js & NestJS."
+      "Vansh Gupta — Full Stack Engineer in Roorkee, India. React, Next.js and TypeScript on the frontend; NestJS, GraphQL, Prisma, Postgres, Kafka and OpenSearch behind it. Open to work."
     );
   }, []);
 

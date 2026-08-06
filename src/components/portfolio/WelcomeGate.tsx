@@ -1,292 +1,464 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, Check } from "lucide-react";
+import { LocalTimeInline } from "./LocalTime";
 
-const MESSAGES: [number, string][] = [
-  [0,  "Booting dev environment..."],
-  [20, "Loading coffee.exe ☕"],
-  [45, "Compiling side projects..."],
-  [65, "Deploying personality.ts..."],
-  [82, "git push origin main..."],
-  [96, "Ready to ship 🚀"],
+/* Boot sequence — reads like a real build log, resolves in order.
+   Each step is a genuine part of what he actually works on. */
+const BOOT_STEPS = [
+  { at: 0,  label: "Initialising workspace",   detail: "vansh.dev" },
+  { at: 22, label: "Loading design tokens",    detail: "react · typescript" },
+  { at: 44, label: "Connecting services",      detail: "nest · graphql · kafka" },
+  { at: 66, label: "Indexing projects",        detail: "12 live" },
+  { at: 86, label: "Warming the interface",    detail: "almost there" },
+  { at: 99, label: "Ready",                    detail: "let's go" },
 ];
 
-const AVATAR_FRAMES = [
-  "/avatar/stand.png",
-  "/avatar/code.png",
-];
+/* WebP: ~12KB each vs ~480KB as PNG. Same art, 97% less transfer. */
+const AVATAR_FRAMES = ["/avatar/stand.webp", "/avatar/code.webp"];
 
-const slideVariants = {
-  enter: (d: number) => ({ opacity: 0, x: d > 0 ? 80 : -80 }),
-  center: { opacity: 1, x: 0, transition: { duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] as const } },
-  exit:  (d: number) => ({ opacity: 0, x: d > 0 ? -80 : 80, transition: { duration: 0.45, ease: "easeIn" as const } }),
-};
+/* What's waiting on the other side. Naming the chapters before the page
+   loads turns a wait into an itinerary — you know what you're getting. */
+const ITINERARY = [
+  "The story so far",
+  "Where I've shipped",
+  "Things I've built",
+  "How I build",
+];
 
 export const WelcomeGate = ({ onEnter }: { onEnter: () => void }) => {
-  const navigate                   = useNavigate();
-  const [phase, setPhase]          = useState<"welcome" | "loading">("welcome");
-  const [progress, setProgress]    = useState(0);
-  const [leaving, setLeaving]      = useState(false);
-  const [[imgIdx, imgDir], setImg] = useState([0, 1]);
-  const [glitch, setGlitch]        = useState(false);
+  const navigate = useNavigate();
+  const reduce = useReducedMotion();
 
-  /* Avatar cycling */
+  const [phase, setPhase] = useState<"welcome" | "loading" | "handoff">("welcome");
+  const [progress, setProgress] = useState(0);
+  const [leaving, setLeaving] = useState(false);
+  const [frame, setFrame] = useState(0);
+
+  /* Avatar crossfade — slow enough to feel ambient, not flickery */
   useEffect(() => {
-    const id = setInterval(() => {
-      setImg(([cur]) => [(cur + 1) % AVATAR_FRAMES.length, 1]);
-    }, 1800);
+    if (reduce) return;
+    const id = setInterval(
+      () => setFrame((f) => (f + 1) % AVATAR_FRAMES.length),
+      2600
+    );
     return () => clearInterval(id);
+  }, [reduce]);
+
+  /* Pointer spotlight — desktop only, RAF-throttled */
+  const spotRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const pos = useRef({ x: -999, y: -999 });
+
+  const onMove = useCallback((e: MouseEvent) => {
+    pos.current = { x: e.clientX, y: e.clientY };
+    if (rafRef.current) return;
+    rafRef.current = requestAnimationFrame(() => {
+      if (spotRef.current) {
+        spotRef.current.style.transform = `translate3d(${pos.current.x - 280}px, ${pos.current.y - 280}px, 0)`;
+      }
+      rafRef.current = null;
+    });
   }, []);
 
-  /* Glitch scheduler — fires every 4–7.5s, lasts 280ms */
   useEffect(() => {
-    let t: ReturnType<typeof setTimeout>;
-    const schedule = () => {
-      t = setTimeout(() => {
-        setGlitch(true);
-        setTimeout(() => setGlitch(false), 280);
-        schedule();
-      }, 4000 + Math.random() * 3500);
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-    schedule();
-    return () => clearTimeout(t);
-  }, []);
+  }, [onMove]);
 
-  /* Mouse spotlight — RAF throttled */
-  const spotRef  = useRef<HTMLDivElement>(null);
-  const rafRef   = useRef<number | null>(null);
-  const mousePos = useRef({ x: -999, y: -999 });
-
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    mousePos.current = { x: e.clientX, y: e.clientY };
-    if (!rafRef.current) {
-      rafRef.current = requestAnimationFrame(() => {
-        if (spotRef.current) {
-          spotRef.current.style.transform =
-            `translate(${mousePos.current.x - 250}px, ${mousePos.current.y - 250}px)`;
-        }
-        rafRef.current = null;
-      });
-    }
-  }, []);
-
+  /* Lock scroll while the gate owns the screen */
   useEffect(() => {
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, [handleMouseMove]);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, []);
 
-  const handleYes = () => {
+  const enter = useCallback(() => {
     setPhase("loading");
-    const start    = performance.now();
-    const duration = 2800;
+    const start = performance.now();
+    const duration = reduce ? 600 : 2600;
 
     const tick = (now: number) => {
       const t = Math.min((now - start) / duration, 1);
-      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      /* easeInOutCubic — starts eager, settles smoothly. A linear bar
+         reads as fake; this reads as work being done. */
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       setProgress(Math.round(eased * 100));
-      if (t < 1) requestAnimationFrame(tick);
-      else setTimeout(() => { setLeaving(true); setTimeout(onEnter, 650); }, 350);
+      if (t < 1) { requestAnimationFrame(tick); return; }
+
+      /* Third beat: hold on the itinerary so the transition lands as a
+         handoff rather than a jump cut. Short enough not to annoy. */
+      setTimeout(() => {
+        setPhase("handoff");
+        setTimeout(() => { setLeaving(true); setTimeout(onEnter, 640); }, reduce ? 400 : 1500);
+      }, 300);
     };
     requestAnimationFrame(tick);
-  };
+  }, [onEnter, reduce]);
 
-  const msg = [...MESSAGES].reverse().find(([p]) => progress >= p)?.[1] ?? "";
+  /* Enter/Space triggers the primary action — keyboard users first */
+  useEffect(() => {
+    if (phase !== "welcome") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enter(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [phase, enter]);
+
+  const activeStep = [...BOOT_STEPS].reverse().find((s) => progress >= s.at) ?? BOOT_STEPS[0];
+  const activeIdx = BOOT_STEPS.indexOf(activeStep);
 
   return (
     <AnimatePresence>
       {!leaving && (
         <motion.div
-          exit={{ opacity: 0, scale: 1.04 }}
-          transition={{ duration: 0.65, ease: [0.4, 0, 0.2, 1] }}
-          className="fixed inset-0 z-[200] flex flex-col items-center justify-center px-6 overflow-hidden"
-          style={{ background: "hsl(222 24% 5%)" }}
+          exit={{ opacity: 0, filter: "blur(12px)", scale: 1.03 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="fixed inset-0 z-[200] overflow-hidden"
+          style={{ background: "hsl(222 26% 4%)" }}
         >
-          <div className="absolute inset-0 grid-bg opacity-40 pointer-events-none" />
+          {/* ---------- Ambient layers ---------- */}
+          <div className="absolute inset-0 dot-bg opacity-70 pointer-events-none" />
+          <div className="noise" />
 
-          {/* Uniform vignette */}
-          <div className="absolute inset-0 pointer-events-none" style={{
-            background: "radial-gradient(ellipse at 50% 50%, transparent 38%, hsl(222 24% 5% / 0.55) 72%, hsl(222 24% 5% / 0.85) 100%)"
-          }} />
-
-          {/* Ambient glows */}
-          <div className="absolute top-1/3 -left-40 w-[500px] h-[500px] rounded-full blur-[140px] pointer-events-none"
-            style={{ background: "hsl(36 96% 56% / 0.07)" }} />
-          <div className="absolute bottom-1/3 -right-40 w-[500px] h-[500px] rounded-full blur-[140px] pointer-events-none"
-            style={{ background: "hsl(36 96% 56% / 0.07)" }} />
-
-          {/* Mouse spotlight */}
           <div
-            ref={spotRef}
-            className="absolute top-0 left-0 w-[500px] h-[500px] rounded-full pointer-events-none"
+            className="absolute inset-0 pointer-events-none"
             style={{
-              background: "radial-gradient(circle, hsl(36 96% 56% / 0.07) 0%, transparent 68%)",
-              willChange: "transform",
-              transition: "transform 0.08s ease-out",
+              background:
+                "radial-gradient(ellipse 100% 80% at 50% 45%, transparent 30%, hsl(222 26% 4% / 0.6) 70%, hsl(222 26% 4% / 0.92) 100%)",
             }}
           />
 
-          {/* Auto-sliding avatar background — mobile only */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden md:hidden">
-            <AnimatePresence mode="wait" custom={imgDir}>
-              <motion.img
-                key={imgIdx}
-                src={AVATAR_FRAMES[imgIdx]}
-                alt=""
-                aria-hidden
-                custom={imgDir}
-                variants={slideVariants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                className="absolute right-0 bottom-0 h-[70vh] w-auto object-contain select-none"
-                style={{ opacity: 0.12, filter: "blur(1px)" }}
-              />
-            </AnimatePresence>
+          <motion.div
+            className="absolute -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[680px] rounded-full blur-[150px] pointer-events-none"
+            style={{ background: "hsl(38 94% 58% / 0.09)" }}
+            animate={reduce ? {} : { opacity: [0.6, 1, 0.6], scale: [1, 1.07, 1] }}
+            transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <div
+            className="absolute -bottom-40 -left-32 w-[520px] h-[520px] rounded-full blur-[150px] pointer-events-none"
+            style={{ background: "hsl(214 60% 62% / 0.07)" }}
+          />
+
+          {/* Desktop pointer spotlight */}
+          <div
+            ref={spotRef}
+            className="absolute top-0 left-0 w-[560px] h-[560px] rounded-full pointer-events-none hidden md:block"
+            style={{
+              background: "radial-gradient(circle, hsl(38 94% 58% / 0.07) 0%, transparent 65%)",
+              willChange: "transform",
+              transition: "transform 120ms var(--ease-out)",
+            }}
+          />
+
+          {/* Avatar — anchored to the same max-width as the content, so on wide
+              screens it stays beside the text instead of drifting to the bezel. */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            <div className="relative mx-auto h-full w-full max-w-[78rem]">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={frame}
+                  src={AVATAR_FRAMES[frame]}
+                  alt=""
+                  aria-hidden
+                  loading="eager"
+                  decoding="async"
+                  initial={{ opacity: 0, scale: 1.05 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 1.1, ease: "easeInOut" }}
+                  className="absolute right-[-10%] bottom-0 h-[54vh] w-auto object-contain select-none
+                             sm:right-[-2%] sm:h-[64vh] md:right-[2%] md:bottom-[-2%] md:h-[74vh]"
+                  style={{
+                    opacity: 0.16,
+                    filter: "blur(0.5px) grayscale(0.35)",
+                    maskImage: "radial-gradient(ellipse 80% 85% at 55% 50%, black 20%, transparent 72%)",
+                    WebkitMaskImage: "radial-gradient(ellipse 80% 85% at 55% 50%, black 20%, transparent 72%)",
+                  }}
+                />
+              </AnimatePresence>
+            </div>
           </div>
 
-          <div className="relative z-10 w-full max-w-[360px]">
-            <AnimatePresence mode="wait">
+          {/* ---------- Content ---------- */}
+          <div className="relative z-10 h-full flex flex-col">
 
-              {phase === "welcome" && (
-                <motion.div
-                  key="welcome"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0, y: -20, scale: 0.96 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex flex-col items-center text-center gap-7"
-                >
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.7 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.2, type: "spring", stiffness: 260, damping: 20 }}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/8"
-                  >
-                    <span className="relative flex h-2 w-2">
-                      <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-60" />
-                      <span className="relative rounded-full h-2 w-2 bg-primary" />
-                    </span>
-                    <span className="text-[11px] font-mono text-primary tracking-[0.15em] uppercase">
-                      Welcome
-                    </span>
-                  </motion.div>
+            {/* Top rail — wordmark + skip. Skip is tertiary on purpose:
+                it exists, but it never competes with the main action. */}
+            <div className="shell flex items-center justify-between pt-6 sm:pt-8">
+              <motion.span
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.15 }}
+                className="font-mono text-sm font-semibold tracking-tight"
+              >
+                <span className="text-gradient">vansh</span>
+                <span className="text-muted-foreground/50">.dev</span>
+              </motion.span>
 
-                  <motion.div
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.35, duration: 0.5 }}
-                  >
-                    <p className="text-[11px] font-mono text-muted-foreground tracking-[0.22em] uppercase mb-3">
-                      You've entered
-                    </p>
-                    <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight leading-tight">
-                      The{" "}
-                      <motion.span
-                        className="text-gradient inline-block"
-                        animate={glitch ? {
-                          x: [-2, 3, -1, 2, 0],
-                          filter: [
-                            "hue-rotate(0deg) brightness(1)",
-                            "hue-rotate(55deg) brightness(1.15)",
-                            "hue-rotate(-30deg) brightness(0.9)",
-                            "hue-rotate(20deg) brightness(1.1)",
-                            "hue-rotate(0deg) brightness(1)",
-                          ],
-                        } : { x: 0, filter: "hue-rotate(0deg) brightness(1)" }}
-                        transition={{ duration: 0.28, times: [0, 0.25, 0.5, 0.75, 1] }}
-                      >
-                        Hustler
-                      </motion.span>
-                    </h1>
-                  </motion.div>
-
-                  <motion.p
+              <AnimatePresence>
+                {phase === "welcome" && (
+                  <motion.button
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    transition={{ delay: 0.6 }}
-                    className="text-muted-foreground text-[15px] leading-relaxed"
+                    exit={{ opacity: 0 }}
+                    transition={{ delay: 0.9 }}
+                    onClick={() => navigate("/404")}
+                    className="font-mono text-[11px] tracking-[0.14em] uppercase text-muted-foreground/60
+                               hover:text-muted-foreground transition-colors px-3 py-2 -mr-3"
                   >
-                    Interested to know who's behind this?
-                  </motion.p>
+                    Skip
+                  </motion.button>
+                )}
+              </AnimatePresence>
+            </div>
 
-                  <motion.div
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.75 }}
-                    className="flex gap-3 w-full"
-                  >
-                    <button
-                      onClick={handleYes}
-                      className="flex-1 py-3.5 rounded-full bg-gradient-primary text-primary-foreground font-semibold hover:scale-[1.03] active:scale-[0.97] transition-transform duration-150 text-sm"
-                    >
-                      Yes, let's go →
-                    </button>
-                    <button
-                      onClick={() => navigate("/404")}
-                      className="flex-1 py-3.5 rounded-full border border-border/60 text-muted-foreground hover:border-primary/30 hover:text-foreground transition-colors duration-150 text-sm"
-                    >
-                      Skip
-                    </button>
-                  </motion.div>
+            {/* Centre stage */}
+            <div className="shell flex-1 flex items-center">
+              <div className="w-full max-w-[27rem] sm:max-w-[32rem]">
+                <AnimatePresence mode="wait">
 
-                  <motion.p
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 0.35 }}
-                    transition={{ delay: 1 }}
-                    className="text-[11px] font-mono text-muted-foreground"
-                  >
-                    — built by vansh.dev —
-                  </motion.p>
-                </motion.div>
-              )}
-
-              {phase === "loading" && (
-                <motion.div
-                  key="loading"
-                  initial={{ opacity: 0, y: 20, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ duration: 0.3 }}
-                  className="flex flex-col items-center gap-8 w-full"
-                >
-                  <motion.p className="text-7xl sm:text-8xl font-extrabold font-mono text-gradient tabular-nums leading-none">
-                    {String(progress).padStart(2, "0")}
-                    <span className="text-4xl sm:text-5xl align-top mt-2 inline-block">%</span>
-                  </motion.p>
-
-                  <div className="w-full h-[2px] bg-border/40 rounded-full overflow-hidden">
+                  {/* ============ BEAT 1 — Identity ============ */}
+                  {phase === "welcome" && (
                     <motion.div
-                      className="h-full rounded-full bg-gradient-primary"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
-
-                  <AnimatePresence mode="wait">
-                    <motion.p
-                      key={msg}
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -5 }}
-                      transition={{ duration: 0.18 }}
-                      className="text-xs font-mono text-muted-foreground tracking-wide text-center h-4"
+                      key="welcome"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0, y: -16, filter: "blur(6px)" }}
+                      transition={{ duration: 0.32 }}
                     >
-                      {msg}
-                    </motion.p>
-                  </AnimatePresence>
-
-                  <div className="flex gap-2">
-                    {[0, 1, 2].map((i) => (
                       <motion.div
-                        key={i}
-                        className="w-1.5 h-1.5 rounded-full bg-primary/60"
-                        animate={{ opacity: [0.3, 1, 0.3], scale: [0.8, 1.3, 0.8] }}
-                        transition={{ duration: 1.1, repeat: Infinity, delay: i * 0.18, ease: "easeInOut" }}
-                      />
-                    ))}
-                  </div>
-                </motion.div>
-              )}
+                        initial={{ opacity: 0, y: 14 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.55, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                        className="pill-live"
+                      >
+                        <span className="relative flex h-1.5 w-1.5">
+                          <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-70" />
+                          <span className="relative h-1.5 w-1.5 rounded-full bg-primary" />
+                        </span>
+                        Portfolio · 2026
+                      </motion.div>
 
-            </AnimatePresence>
+                      <motion.h1
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                        className="mt-7 t-6 font-black leading-[0.95]"
+                      >
+                        Full stack,
+                        <br />
+                        <span className="text-gradient">end to end.</span>
+                      </motion.h1>
+
+                      <motion.p
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, delay: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                        className="mt-5 text-[15px] sm:text-base text-muted-foreground leading-relaxed max-w-[26rem]"
+                      >
+                        I'm <span className="text-foreground font-semibold">Vansh Gupta</span> — I build
+                        products end to end, from the interface down to the database and the
+                        services in between.
+                      </motion.p>
+
+                      {/* Three quick proof points — sets expectation before entry */}
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.5, delay: 0.55 }}
+                        className="mt-7 flex flex-wrap gap-x-6 gap-y-3"
+                      >
+                        {[
+                          ["12+", "live services"],
+                          ["2+", "yrs in production"],
+                          ["6", "chapters ahead"],
+                        ].map(([v, l], i) => (
+                          <motion.div
+                            key={l}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.45, delay: 0.6 + i * 0.08 }}
+                          >
+                            <p className="font-mono text-lg font-bold text-primary tnum leading-none">{v}</p>
+                            <p className="mt-1 text-[11px] text-muted-foreground/70 tracking-wide">{l}</p>
+                          </motion.div>
+                        ))}
+                      </motion.div>
+
+                      {/* Single primary CTA. One decision, no ambiguity. */}
+                      <motion.div
+                        initial={{ opacity: 0, y: 14 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.55, delay: 0.78, ease: [0.16, 1, 0.3, 1] }}
+                        className="mt-10"
+                      >
+                        <button onClick={enter} className="btn btn-primary btn-lg w-full sm:w-auto">
+                          Start the tour
+                          <ArrowRight size={16} className="arrow" />
+                        </button>
+
+                        <p className="mt-4 font-mono text-[11px] text-muted-foreground/45">
+                          or press{" "}
+                          <kbd className="px-1.5 py-0.5 rounded border border-border-strong bg-surface-3/60 text-muted-foreground/70">
+                            enter
+                          </kbd>
+                        </p>
+                      </motion.div>
+                    </motion.div>
+                  )}
+
+                  {/* ============ BEAT 2 — Boot sequence ============ */}
+                  {phase === "loading" && (
+                    <motion.div
+                      key="loading"
+                      initial={{ opacity: 0, y: 20, filter: "blur(6px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <div className="flex items-baseline gap-4">
+                        <p className="font-mono t-6 font-black text-gradient tnum leading-none">
+                          {String(progress).padStart(2, "0")}
+                        </p>
+                        <span className="font-mono text-xl text-muted-foreground/40">%</span>
+                      </div>
+
+                      {/* Progress bar with a travelling highlight */}
+                      <div className="mt-8 relative h-[3px] w-full rounded-full bg-border-subtle overflow-hidden">
+                        <motion.div
+                          className="absolute inset-y-0 left-0 rounded-full bg-gradient-primary"
+                          style={{ width: `${progress}%` }}
+                          transition={{ ease: "linear" }}
+                        />
+                        <motion.div
+                          className="absolute inset-y-0 w-16 rounded-full"
+                          style={{
+                            left: `${progress}%`,
+                            background: "linear-gradient(90deg, hsl(40 96% 68% / 0.8), transparent)",
+                            transform: "translateX(-100%)",
+                          }}
+                        />
+                      </div>
+
+                      {/* Step list — resolved steps stay visible with a check.
+                          Showing history, not just a spinner, makes the wait
+                          feel like progress instead of latency. */}
+                      <ul className="mt-8 space-y-2.5">
+                        {BOOT_STEPS.map((s, i) => {
+                          const done = i < activeIdx;
+                          const current = i === activeIdx;
+                          if (i > activeIdx) return null;
+                          return (
+                            <motion.li
+                              key={s.label}
+                              initial={{ opacity: 0, x: -8 }}
+                              animate={{ opacity: done ? 0.45 : 1, x: 0 }}
+                              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                              className="flex items-center gap-3 font-mono text-xs"
+                            >
+                              <span className="w-3.5 shrink-0 flex items-center justify-center">
+                                {done ? (
+                                  <Check size={11} className="text-primary" strokeWidth={3} />
+                                ) : (
+                                  <motion.span
+                                    className="h-1.5 w-1.5 rounded-full bg-primary"
+                                    animate={reduce ? {} : { opacity: [1, 0.3, 1] }}
+                                    transition={{ duration: 1, repeat: Infinity }}
+                                  />
+                                )}
+                              </span>
+                              <span className={current ? "text-foreground" : "text-muted-foreground"}>
+                                {s.label}
+                              </span>
+                              <span className="ml-auto text-muted-foreground/40 truncate">{s.detail}</span>
+                            </motion.li>
+                          );
+                        })}
+                      </ul>
+                    </motion.div>
+                  )}
+
+                  {/* ============ BEAT 3 — Handoff ============
+                      The moment before release. Confirms the work is done,
+                      then names what's coming so entry feels intentional. */}
+                  {phase === "handoff" && (
+                    <motion.div
+                      key="handoff"
+                      initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <motion.div
+                        initial={{ scale: 0.4, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ duration: 0.5, ease: [0.34, 1.4, 0.64, 1] }}
+                        className="inline-grid h-11 w-11 place-items-center rounded-full bg-gradient-primary shadow-glow-primary-lg"
+                      >
+                        <Check size={20} className="text-primary-foreground" strokeWidth={3} />
+                      </motion.div>
+
+                      <motion.h2
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                        className="mt-6 t-4 font-black leading-[1.05]"
+                      >
+                        Hold tight —
+                        <br />
+                        <span className="text-gradient">you're going in.</span>
+                      </motion.h2>
+
+                      {/* Itinerary — each line lands in sequence, so the wait
+                          reads as a countdown rather than dead air. */}
+                      <ul className="mt-7 space-y-2">
+                        {ITINERARY.map((label, i) => (
+                          <motion.li
+                            key={label}
+                            initial={{ opacity: 0, x: -10 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ duration: 0.35, delay: 0.28 + i * 0.11, ease: [0.16, 1, 0.3, 1] }}
+                            className="flex items-center gap-3 font-mono text-xs text-muted-foreground"
+                          >
+                            <span className="text-primary/50 tnum">
+                              {String(i + 2).padStart(2, "0")}
+                            </span>
+                            <span className="h-px w-4 bg-primary/25" />
+                            {label}
+                          </motion.li>
+                        ))}
+                      </ul>
+
+                      <motion.div
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: reduce ? 0.3 : 1.4, ease: "linear" }}
+                        className="mt-9 h-[2px] origin-left rounded-full bg-gradient-primary"
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+
+            {/* Bottom rail */}
+            <div className="shell pb-7 sm:pb-9">
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.1 }}
+                className="flex items-center justify-between font-mono text-[11px] text-muted-foreground/40"
+              >
+                <span>Roorkee, India</span>
+                <span className="hidden sm:inline">Full Stack Engineer · Digital Umbrella</span>
+                <LocalTimeInline />
+              </motion.div>
+            </div>
           </div>
         </motion.div>
       )}

@@ -14,21 +14,40 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
-        mono: ['Fira Code', 'monospace'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
       },
       backgroundImage: {
         'gradient-primary': 'var(--gradient-primary)',
         'gradient-accent': 'var(--gradient-accent)',
+        'gradient-text': 'var(--gradient-text)',
+        'gradient-line': 'var(--gradient-line)',
       },
       boxShadow: {
         'glow-primary': 'var(--glow-primary)',
+        'glow-primary-lg': 'var(--glow-primary-lg)',
         'glow-secondary': 'var(--glow-secondary)',
         'glow-accent': 'var(--glow-accent)',
         'card': 'var(--shadow-card)',
+        'sm-1': 'var(--shadow-sm)',
+        'md-1': 'var(--shadow-md)',
+        'lg-1': 'var(--shadow-lg)',
+        'xl-1': 'var(--shadow-xl)',
+      },
+      transitionTimingFunction: {
+        'out-expo': 'var(--ease-out)',
+        'in-out-quart': 'var(--ease-in-out)',
+        'spring': 'var(--ease-spring)',
       },
       colors: {
+        surface: {
+          1: "hsl(var(--surface-1))",
+          2: "hsl(var(--surface-2))",
+          3: "hsl(var(--surface-3))",
+        },
         border: "hsl(var(--border))",
+        "border-strong": "hsl(var(--border-strong))",
+        "border-subtle": "hsl(var(--border-subtle))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
@@ -37,6 +56,7 @@ export default {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
           glow: "hsl(var(--primary-glow))",
+          dim: "hsl(var(--primary-dim))",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -77,6 +97,8 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        xl: "var(--radius-lg)",
+        "2xl": "var(--radius-xl)",
       },
       keyframes: {
         "accordion-down": {

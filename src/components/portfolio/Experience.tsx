@@ -1,57 +1,110 @@
 import { motion } from "framer-motion";
 import { experience } from "@/data/profile";
-import { SectionHeader } from "./About";
-import { Building2, MapPin } from "lucide-react";
+import { SectionHeader } from "./SectionHeader";
+import { MapPin } from "lucide-react";
 
-export const Experience = () => {
-  return (
-    <section id="experience" className="py-20 sm:py-28 relative">
-      <div className="container">
-        <SectionHeader kicker="experience" title="Where I've shipped" />
+/* Bullets carry **bold** markers so the data file stays readable and the
+   emphasis lives with the copy rather than in JSX. */
+const renderBold = (text: string) =>
+  text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith("**") && part.endsWith("**") ? (
+      <strong key={i} className="font-semibold text-foreground">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      <span key={i}>{part}</span>
+    )
+  );
 
-        <div className="mt-12 relative">
-          <div className="absolute left-4 sm:left-6 top-3 bottom-3 w-px bg-gradient-to-b from-primary/70 via-secondary/40 to-transparent" />
-          <div className="space-y-7">
-            {experience.map((exp, i) => (
-              <motion.div
-                key={exp.company}
-                initial={{ opacity: 0, x: -18 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.45, delay: i * 0.1 }}
-                className="relative pl-12 sm:pl-16"
+export const Experience = () => (
+  <section id="experience" className="section">
+    <div className="shell">
+      <SectionHeader
+        no="03"
+        kicker="Experience"
+        title="Where I've shipped"
+        lead="Three roles, one direction — each one pushed me further down the stack."
+      />
+
+      <div className="mt-14 relative">
+        {/* Single continuous rail. Fades at the bottom so the timeline
+            feels ongoing rather than terminated. */}
+        <span className="absolute left-[15px] sm:left-[19px] top-4 bottom-0 w-px bg-gradient-to-b from-primary/60 via-border to-transparent" />
+
+        <div className="space-y-5 lg:space-y-6">
+          {experience.map((exp, i) => (
+            <motion.article
+              key={exp.company}
+              initial={{ opacity: 0, y: 26 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-70px" }}
+              transition={{ duration: 0.6, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="relative pl-11 sm:pl-16"
+            >
+              {/* Node — current role is filled and glowing, past roles hollow.
+                  Reads chronologically without needing a label. */}
+              <span
+                className={`absolute left-0 top-4 grid place-items-center rounded-full transition-all duration-300 ${
+                  i === 0
+                    ? "h-8 w-8 sm:h-10 sm:w-10 bg-gradient-primary shadow-glow-primary"
+                    : "h-8 w-8 sm:h-10 sm:w-10 border border-border-strong bg-surface-2"
+                }`}
               >
-                <div className="absolute left-0 top-2 w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-gradient-primary flex items-center justify-center shadow-glow-primary">
-                  <Building2 className="text-primary-foreground" size={17} />
-                </div>
-                <div className="glass rounded-2xl p-5 sm:p-6 hover:border-primary/40 transition-colors duration-200">
-                  <div className="flex flex-wrap justify-between gap-2 mb-3">
-                    <div>
-                      <h3 className="text-lg sm:text-xl font-bold leading-tight">{exp.role}</h3>
-                      <p className="text-primary font-semibold text-sm mt-0.5">{exp.company}</p>
-                    </div>
-                    <div className="text-right text-xs sm:text-sm font-mono text-muted-foreground shrink-0">
-                      <p>{exp.period}</p>
-                      <p className="flex items-center gap-1 justify-end mt-1.5">
-                        <MapPin size={11} className="shrink-0" />
-                        {exp.location}
-                      </p>
-                    </div>
+                <span
+                  className={`font-mono text-[11px] font-bold tnum ${
+                    i === 0 ? "text-primary-foreground" : "text-muted-foreground"
+                  }`}
+                >
+                  {String(experience.length - i).padStart(2, "0")}
+                </span>
+              </span>
+
+              <div className="panel panel-lit p-6 sm:p-7">
+                {/* Header: role + company left, meta right. On mobile meta
+                    drops below and left-aligns — no cramped right column. */}
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                  <div className="min-w-0">
+                    <h3 className="t-1 font-bold leading-snug">{exp.role}</h3>
+                    <p className="mt-1 text-[15px] font-semibold text-primary">{exp.company}</p>
                   </div>
-                  <ul className="mt-3 space-y-2.5 text-sm sm:text-base text-muted-foreground">
-                    {exp.points.map((p, idx) => (
-                      <li key={idx} className="flex gap-2.5 leading-relaxed">
-                        <span className="text-primary mt-1.5 shrink-0 text-xs">→</span>
-                        <span>{p}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="shrink-0 sm:text-right font-mono text-[11px] text-muted-foreground">
+                    {i === 0 && (
+                      <span className="chip chip-accent mb-2 sm:ml-auto">
+                        <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+                        Current
+                      </span>
+                    )}
+                    <p className="tnum">{exp.period}</p>
+                    <p className="mt-1.5 flex items-center gap-1.5 sm:justify-end text-muted-foreground/70">
+                      <MapPin size={10} className="shrink-0" />
+                      {exp.location}
+                    </p>
+                  </div>
                 </div>
-              </motion.div>
-            ))}
-          </div>
+
+                <p className="mt-5 text-[14.5px] text-foreground/80 leading-relaxed border-l-2 border-primary/30 pl-4">
+                  {renderBold(exp.summary)}
+                </p>
+
+                <ul className="mt-6 space-y-3">
+                  {exp.points.map((p, idx) => (
+                    <li key={idx} className="flex gap-3 text-[13.5px] sm:text-[14.5px] text-muted-foreground leading-[1.7]">
+                      <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-primary/60" />
+                      <span>{renderBold(p)}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-6 pt-5 border-t border-border/60 flex flex-wrap gap-1.5">
+                  {exp.stack.map((s) => (
+                    <span key={s} className="chip">{s}</span>
+                  ))}
+                </div>
+              </div>
+            </motion.article>
+          ))}
         </div>
       </div>
-    </section>
-  );
-};
+    </div>
+  </section>
+);

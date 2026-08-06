@@ -1,88 +1,140 @@
 import { motion } from "framer-motion";
 import { education } from "@/data/profile";
-import { GraduationCap, Zap } from "lucide-react";
+import { SectionHeader } from "./SectionHeader";
+import { Layers, Server, GitBranch, GraduationCap } from "lucide-react";
 
-export const About = () => {
-  return (
-    <section id="about" className="py-20 sm:py-28 relative">
-      <div className="container">
-        <SectionHeader kicker="about" title="The story so far" />
+/* Three principles, each tied to something he actually built. Abstract
+   values ("I love clean code") read as filler; these don't. */
+const PRINCIPLES = [
+  {
+    Icon: Layers,
+    title: "Build the system, not the screen",
+    body: "Themes stay maintainable because they share one token layer. Fix it once, every surface inherits it.",
+  },
+  {
+    Icon: Server,
+    title: "Boundaries before features",
+    body: "Guards, validation and tenant scoping go in before the endpoint does. Retrofitting isolation is a rewrite, not a patch.",
+  },
+  {
+    Icon: GitBranch,
+    title: "Ship, then harden",
+    body: "Get it in front of real users, watch what breaks, then make that part boring.",
+  },
+];
 
-        <div className="grid md:grid-cols-5 gap-6 mt-12">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="md:col-span-3 glass rounded-2xl p-6 sm:p-8"
-          >
-            <div className="flex items-center gap-2 text-primary mb-5">
-              <Zap size={17} />
-              <span className="font-mono text-xs uppercase tracking-widest">about me</span>
-            </div>
-            <p className="text-base sm:text-lg leading-[1.8] text-foreground/88">
-              I'm <span className="text-gradient font-bold">Vansh Gupta</span> — a software
-              engineer who gets restless when not building something. At{" "}
-              <b>Digital Umbrella</b> I've shipped{" "}
-              <span className="text-foreground font-medium">6+ production storefront themes</span>{" "}
-              for the DailyBasket e-commerce platform, built a real-time{" "}
-              <span className="text-foreground font-medium">Theme Customizer</span> — a dashboard
-              to manage products, collections, banners and custom sections without touching
-              code — and architected{" "}
-              <span className="text-foreground font-medium">Cngle Link</span> — a multi-tenant
-              platform for creators and brands. Right now I'm deep in{" "}
-              <span className="text-foreground font-medium">production-grade backend</span> work —
-              scalable APIs, clean service boundaries, the whole thing.
+export const About = () => (
+  <section id="about" className="section">
+    <div className="shell">
+      <SectionHeader
+        no="02"
+        kicker="About"
+        title="Frontend was the starting point, not the ceiling"
+        lead="I work on systems where one bad abstraction shows up in every tenant at once. That teaches you to think in layers, fast."
+      />
+
+      {/* 12-col grid: story takes 7, education 5. Asymmetry reads more
+          designed than a 50/50 split. */}
+      <div className="mt-14 grid lg:grid-cols-12 gap-5 lg:gap-6">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="lg:col-span-7 panel panel-lit p-6 sm:p-9"
+        >
+          <p className="kicker">The short version</p>
+
+          {/* Body copy sits at the base step — the fluid t-1 was fine for a
+              lead paragraph but too large for three stacked paragraphs. */}
+          <div className="mt-6 space-y-4 text-[14.5px] leading-[1.75]">
+            <p className="text-foreground/90">
+              I never stopped at the component boundary. Every bug that turned out to live one layer
+              deeper — API, then schema, then message queue — I followed.
             </p>
-            <p className="mt-4 text-base sm:text-lg leading-[1.8] text-muted-foreground">
-              On the side, I run{" "}
+            <p className="text-muted-foreground">
+              What I'm good at is the seam between layers: shaping a schema that won't need a
+              migration in two months, and knowing what belongs in a request versus an event.
+            </p>
+            <p className="text-muted-foreground">
+              On the side I run{" "}
               <a
-                href="https://godevelopers.online"
+                href="https://stage.godevelopers.online/about"
                 target="_blank"
                 rel="noreferrer"
-                className="text-primary hover:underline underline-offset-2"
+                className="text-primary font-medium underline decoration-primary/30 underline-offset-4 hover:decoration-primary transition-colors"
               >
                 Hustlers
               </a>{" "}
-              — a personal initiative with 5+ live services, daily 10pm standups, and a team
-              that actually contributes. I care about code that's readable, systems that scale,
-              and products that solve real problems.
+              — a dozen live services and juniors whose PRs I review.
             </p>
-          </motion.div>
+          </div>
+        </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.12 }}
-            className="md:col-span-2 glass rounded-2xl p-6 sm:p-8"
-          >
-            <div className="flex items-center gap-2 text-secondary mb-5">
-              <GraduationCap size={17} />
-              <span className="font-mono text-xs uppercase tracking-widest">Education</span>
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          className="lg:col-span-5 panel panel-lit p-6 sm:p-9 flex flex-col"
+        >
+          <div className="flex items-center gap-2.5">
+            <GraduationCap size={15} className="text-secondary" />
+            <p className="kicker !text-secondary/90">Education</p>
+          </div>
+
+          <ol className="mt-6 relative">
+            {/* Vertical rail with dots — a small timeline, consistent with
+                the Experience section's language. */}
+            <span className="absolute left-[3px] top-2 bottom-2 w-px bg-gradient-to-b from-primary/50 via-border to-transparent" />
+            {education.map((e, i) => (
+              <li key={e.school + e.degree} className={`relative pl-6 ${i ? "mt-6" : ""}`}>
+                <span
+                  className={`absolute left-0 top-[7px] h-[7px] w-[7px] rounded-full ${
+                    i === 0 ? "bg-primary shadow-glow-primary" : "bg-border-strong"
+                  }`}
+                />
+                <p className="text-[15px] font-semibold leading-snug">{e.degree}</p>
+                <p className="mt-1 text-[13px] text-muted-foreground">{e.school}</p>
+                <p className="mt-1.5 font-mono text-[11px] text-primary/60 tnum">{e.period}</p>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-auto pt-8">
+            <div className="rounded-xl border border-border/70 bg-surface-2/40 p-4">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground/60">
+                Currently
+              </p>
+              <p className="mt-2 text-[13px] text-foreground/85 leading-relaxed">
+                Going deeper on distributed systems — event ordering, idempotency, and retry-safe
+                consumers.
+              </p>
             </div>
-            <ul className="space-y-5">
-              {education.map((e) => (
-                <li key={e.school + e.degree} className="border-l-2 border-primary/35 pl-4">
-                  <p className="font-semibold text-sm sm:text-base">{e.degree}</p>
-                  <p className="text-sm text-muted-foreground mt-0.5">{e.school}</p>
-                  <p className="text-xs font-mono text-primary/80 mt-1">{e.period}</p>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-        </div>
+          </div>
+        </motion.div>
       </div>
-    </section>
-  );
-};
 
-export const SectionHeader = ({ kicker, title }: { kicker: string; title: string }) => (
-  <div className="flex flex-col items-start">
-    <span className="font-mono text-xs uppercase tracking-[0.28em] text-primary/80">{kicker}</span>
-    <h2 className="mt-2 text-3xl sm:text-4xl md:text-[2.8rem] font-extrabold tracking-tight leading-tight">
-      {title}
-    </h2>
-    <div className="mt-4 h-1 w-12 rounded-full bg-gradient-primary" />
-  </div>
+      {/* Principles — 3-up, equal weight, no CTA. This block informs; it
+          doesn't ask for anything. */}
+      <div className="mt-5 lg:mt-6 grid sm:grid-cols-3 gap-5 lg:gap-6">
+        {PRINCIPLES.map(({ Icon, title, body }, i) => (
+          <motion.div
+            key={title}
+            initial={{ opacity: 0, y: 22 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.55, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="panel panel-lit p-6 group"
+          >
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.07] text-primary transition-colors duration-300 group-hover:bg-primary/[0.12]">
+              <Icon size={17} />
+            </span>
+            <h3 className="mt-5 text-[15px] font-bold leading-snug">{title}</h3>
+            <p className="mt-2.5 text-[13.5px] text-muted-foreground leading-relaxed">{body}</p>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  </section>
 );

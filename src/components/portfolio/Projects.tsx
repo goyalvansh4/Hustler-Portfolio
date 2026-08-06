@@ -1,61 +1,224 @@
-import { motion } from "framer-motion";
-import { projects } from "@/data/profile";
-import { SectionHeader } from "./About";
-import { ExternalLink } from "lucide-react";
+import { forwardRef, useMemo, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { projects, type Project } from "@/data/profile";
+import { SectionHeader } from "./SectionHeader";
+import { ArrowUpRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const FILTERS = ["All", "Live", "Production", "Internal"] as const;
+
+/* Featured cards span 2 of 6 columns on desktop and get the tagline +
+   metric treatment. The rest are compact. Visual hierarchy = editorial
+   judgment about what's worth looking at first. */
+/* forwardRef: AnimatePresence measures exiting children through a ref, so a
+   plain function component silently loses its exit animation. */
+const FeaturedCard = forwardRef<HTMLAnchorElement, { p: Project; i: number }>(({ p, i }, ref) => (
+  <motion.a
+    ref={ref}
+    href={p.link}
+    target="_blank"
+    rel="noreferrer"
+    layout
+    initial={{ opacity: 0, y: 26 }}
+    animate={{ opacity: 1, y: 0 }}
+    exit={{ opacity: 0, y: -12 }}
+    transition={{ duration: 0.5, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
+    whileHover={{ y: -4 }}
+    className="group panel panel-lit glow-border relative overflow-hidden p-6 sm:p-7 flex flex-col sm:col-span-2"
+  >
+    {/* Corner wash that lights up on hover — motion without movement */}
+    <span
+      className="absolute -top-24 -right-24 h-48 w-48 rounded-full bg-primary/[0.08] blur-3xl opacity-0 transition-opacity duration-500 group-hover:opacity-100 pointer-events-none"
+      aria-hidden
+    />
+
+    <div className="relative flex items-start justify-between gap-4">
+      <span className={cn("chip", p.tag === "Live" || p.tag === "Production" ? "chip-accent" : "")}>
+        {(p.tag === "Live" || p.tag === "Production") && (
+          <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+        )}
+        {p.tag}
+      </span>
+      <span className="shrink-0 grid h-8 w-8 place-items-center rounded-lg border border-border/70 text-muted-foreground/60 transition-all duration-300 group-hover:border-primary/40 group-hover:text-primary group-hover:bg-primary/[0.07]">
+        <ArrowUpRight size={14} />
+      </span>
+    </div>
+
+    <div className="relative mt-6 flex-1">
+      <h3 className="t-2 font-bold leading-tight transition-colors duration-300 group-hover:text-primary">
+        {p.title}
+      </h3>
+      <p className="mt-1.5 font-mono text-[12px] text-primary/70">{p.tagline}</p>
+      <p className="mt-4 text-[14px] text-muted-foreground leading-relaxed">{p.desc}</p>
+    </div>
+
+    <div className="relative mt-7 pt-5 border-t border-border/60">
+      {p.metric && (
+        <p className="mb-3.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground/50">
+          {p.metric}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-1.5">
+        {p.stack.map((s) => (
+          <span key={s} className="chip">{s}</span>
+        ))}
+      </div>
+    </div>
+  </motion.a>
+));
+FeaturedCard.displayName = "FeaturedCard";
+
+const CompactCard = forwardRef<HTMLAnchorElement, { p: Project; i: number }>(({ p, i }, ref) => (
+  <motion.a
+    ref={ref}
+    href={p.link}
+    target="_blank"
+    rel="noreferrer"
+    layout
+    initial={{ opacity: 0, y: 22 }}
+    animate={{ opacity: 1, y: 0 }}
+    exit={{ opacity: 0, y: -12 }}
+    transition={{ duration: 0.45, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
+    whileHover={{ y: -4 }}
+    className="group panel panel-lit relative overflow-hidden p-6 flex flex-col"
+  >
+    <div className="flex items-start justify-between gap-3">
+      <span className={cn("chip", p.tag === "Live" || p.tag === "Production" ? "chip-accent" : "")}>
+        {p.tag}
+      </span>
+      <ArrowUpRight
+        size={15}
+        className="shrink-0 mt-1 text-muted-foreground/40 transition-all duration-300 group-hover:text-primary group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+      />
+    </div>
+
+    <h3 className="mt-5 t-1 font-bold leading-snug transition-colors duration-300 group-hover:text-primary">
+      {p.title}
+    </h3>
+    <p className="mt-1 font-mono text-[11.5px] text-primary/60">{p.tagline}</p>
+    <p className="mt-3.5 flex-1 text-[13.5px] text-muted-foreground leading-relaxed">{p.desc}</p>
+
+    <div className="mt-6 flex flex-wrap gap-1.5">
+      {p.stack.map((s) => (
+        <span key={s} className="chip">{s}</span>
+      ))}
+    </div>
+  </motion.a>
+));
+CompactCard.displayName = "CompactCard";
 
 export const Projects = () => {
-  return (
-    <section id="projects" className="py-20 sm:py-28 relative">
-      <div className="container">
-        <SectionHeader kicker="projects" title="Things I've built" />
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
 
-        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {projects.map((p, i) => (
-            <motion.a
-              key={p.title}
-              href={p.link}
-              target={p.link?.startsWith("http") ? "_blank" : undefined}
-              rel="noreferrer"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.38, delay: i * 0.06 }}
-              whileHover={{ y: -5 }}
-              className="group glass glow-border rounded-2xl p-5 sm:p-6 flex flex-col cursor-pointer"
-            >
-              <div className="flex items-start justify-between mb-4">
-                <span
-                  className={[
-                    "font-mono text-xs uppercase tracking-widest px-2.5 py-1 rounded-full border",
-                    p.tag === "Live" || p.tag === "Production"
-                      ? "border-primary/40 text-primary bg-primary/5"
-                      : "border-border text-muted-foreground",
-                  ].join(" ")}
+  const shown = useMemo(
+    () => (filter === "All" ? projects : projects.filter((p) => p.tag === filter)),
+    [filter]
+  );
+
+  const counts = useMemo(
+    () =>
+      FILTERS.reduce<Record<string, number>>(
+        (acc, f) => ({
+          ...acc,
+          [f]: f === "All" ? projects.length : projects.filter((p) => p.tag === f).length,
+        }),
+        {}
+      ),
+    []
+  );
+
+  return (
+    <section id="projects" className="section">
+      <div className="shell">
+        {/* Header + filter share a baseline on desktop; filter wraps below
+            on mobile so neither gets squeezed. */}
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <SectionHeader
+            no="04"
+            kicker="Work"
+            title="Things I've built"
+            lead="Products with real users, not demos. Every one of these is live — click through and poke at it."
+          />
+
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.15 }}
+            className="flex flex-wrap gap-1 p-1 rounded-full border border-border/70 bg-surface-1/60 shrink-0"
+            role="tablist"
+            aria-label="Filter projects"
+          >
+            {FILTERS.map((f) => {
+              const isActive = filter === f;
+              return (
+                <button
+                  key={f}
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setFilter(f)}
+                  className={cn(
+                    "relative px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition-colors duration-200",
+                    isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                  )}
                 >
-                  {p.tag}
-                </span>
-                <ExternalLink
-                  className="text-muted-foreground/50 group-hover:text-primary transition-colors shrink-0 mt-0.5"
-                  size={16}
-                />
-              </div>
-              <h3 className="text-base sm:text-lg font-bold mb-2 group-hover:text-primary transition-colors leading-snug">
-                {p.title}
-              </h3>
-              <p className="text-sm text-muted-foreground flex-1 leading-relaxed">{p.desc}</p>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                {p.stack.map((s) => (
-                  <span
-                    key={s}
-                    className="px-2 py-0.5 rounded-md bg-muted text-xs font-mono text-muted-foreground"
-                  >
-                    {s}
+                  {isActive && (
+                    <motion.span
+                      layoutId="project-filter"
+                      className="absolute inset-0 rounded-full bg-gradient-primary"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  <span className="relative z-10">
+                    {f}
+                    <span className={cn("ml-1.5 font-mono text-[10px] tnum", isActive ? "opacity-70" : "opacity-40")}>
+                      {counts[f]}
+                    </span>
                   </span>
-                ))}
-              </div>
-            </motion.a>
-          ))}
+                </button>
+              );
+            })}
+          </motion.div>
         </div>
+
+        {/* 6-col grid: featured cards take 2, compact take 2 as well, but
+            featured carry more content so they read heavier. */}
+        <motion.div layout className="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+          <AnimatePresence mode="popLayout">
+            {shown.map((p, i) =>
+              p.featured ? (
+                <FeaturedCard key={p.title} p={p} i={i} />
+              ) : (
+                <CompactCard key={p.title} p={p} i={i} />
+              )
+            )}
+          </AnimatePresence>
+        </motion.div>
+
+        {shown.length === 0 && (
+          <p className="mt-14 text-center text-muted-foreground font-mono text-sm">
+            Nothing in this category yet.
+          </p>
+        )}
+
+        {/* Tertiary exit — GitHub, deliberately understated */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="mt-12 flex justify-center"
+        >
+          <a
+            href="https://github.com/goyalvansh4"
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-ghost"
+          >
+            More on GitHub
+            <ArrowUpRight size={14} className="arrow" />
+          </a>
+        </motion.div>
       </div>
     </section>
   );
