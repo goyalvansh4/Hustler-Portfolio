@@ -7,9 +7,8 @@ import { cn } from "@/lib/utils";
 
 const FILTERS = ["All", "Live", "Production", "Internal"] as const;
 
-/* Featured cards span 2 of 6 columns on desktop and get the tagline +
-   metric treatment. The rest are compact. Visual hierarchy = editorial
-   judgment about what's worth looking at first. */
+/* Same card shape as CompactCard — one per column, two per row, no span.
+   "Featured" just means it also gets the metric line above the stack. */
 /* forwardRef: AnimatePresence measures exiting children through a ref, so a
    plain function component silently loses its exit animation. */
 const FeaturedCard = forwardRef<HTMLAnchorElement, { p: Project; i: number }>(({ p, i }, ref) => (
@@ -24,7 +23,7 @@ const FeaturedCard = forwardRef<HTMLAnchorElement, { p: Project; i: number }>(({
     exit={{ opacity: 0, y: -12 }}
     transition={{ duration: 0.5, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
     whileHover={{ y: -4 }}
-    className="group panel panel-lit glow-border relative overflow-hidden p-6 sm:p-7 flex flex-col sm:col-span-2"
+    className="group panel panel-lit glow-border relative overflow-hidden p-6 sm:p-7 flex flex-col"
   >
     {/* Corner wash that lights up on hover — motion without movement */}
     <span
@@ -181,9 +180,11 @@ export const Projects = () => {
           </motion.div>
         </div>
 
-        {/* 6-col grid: featured cards take 2, compact take 2 as well, but
-            featured carry more content so they read heavier. */}
-        <motion.div layout className="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+        {/* Fixed 2-column grid at every breakpoint from sm up. Featured
+            cards span both columns as a full-width banner; compact cards
+            sit one per column beneath — no tier where a card gets stranded
+            in half a row. */}
+        <motion.div layout className="mt-14 grid sm:grid-cols-2 gap-5 lg:gap-6">
           <AnimatePresence mode="popLayout">
             {shown.map((p, i) =>
               p.featured ? (
