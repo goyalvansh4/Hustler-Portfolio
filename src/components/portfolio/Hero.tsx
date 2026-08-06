@@ -50,6 +50,15 @@ export const Hero = () => {
     return () => clearInterval(id);
   }, [reduce]);
 
+  /* Preload every frame up front so the crossfade never lands on an
+     undecoded image — that stall is what reads as a flicker. */
+  useEffect(() => {
+    FRAMES.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+  }, []);
+
   return (
     <section id="home" className="relative min-h-[100svh] flex flex-col overflow-hidden">
       {/* ---------- Backdrop ---------- */}
@@ -66,30 +75,41 @@ export const Hero = () => {
           it never strands itself against the bezel on ultrawide displays. */}
       <div className="absolute inset-0 z-[2] hidden lg:block pointer-events-none">
         <div className="relative mx-auto h-full w-full max-w-[78rem]">
+          {/* Explicit size on the wrapper — the images inside are now
+              `absolute inset-0` (for the crossfade) so they no longer give
+              this box its dimensions themselves. */}
           <div
-            className="absolute right-0 bottom-0 xl:right-[-2%]"
+            className="absolute right-0 bottom-0 xl:right-[-2%] h-[72vh] w-[36vw] max-w-[520px]"
             style={{
               maskImage: "radial-gradient(ellipse 76% 84% at 56% 48%, black 22%, transparent 70%)",
               WebkitMaskImage: "radial-gradient(ellipse 76% 84% at 56% 48%, black 22%, transparent 70%)",
             }}
           >
-            <AnimatePresence mode="wait">
-              <motion.img
-                key={frame}
-                src={FRAMES[frame]}
-                alt=""
-                aria-hidden
-                loading="eager"
-                decoding="async"
-                initial={{ opacity: 0, scale: 1.04 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.98 }}
-                transition={{ duration: 1.1, ease: "easeInOut" }}
-                className="h-[72vh] w-auto object-contain select-none"
-                /* No blend mode — `screen` against a near-black page erased the
-                   dark clothing entirely. Straight alpha keeps the figure read. */
-                style={{ opacity: 0.5, filter: "blur(0.3px) grayscale(0.25)" }}
-              />
+            {/* No `mode="wait"` — sequencing exit-then-enter leaves a gap
+                where neither frame is visible, which reads as a flicker.
+                Both frames render as absolutely-positioned siblings and
+                cross fade in place instead. */}
+            <AnimatePresence>
+              {FRAMES.map((src, i) =>
+                i === frame ? (
+                  <motion.img
+                    key={src}
+                    src={src}
+                    alt=""
+                    aria-hidden
+                    loading="eager"
+                    decoding="async"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 0.5 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 1.1, ease: "easeInOut" }}
+                    className="absolute inset-0 h-full w-full object-contain object-bottom-right select-none"
+                    /* No blend mode — `screen` against a near-black page erased the
+                       dark clothing entirely. Straight alpha keeps the figure read. */
+                    style={{ filter: "blur(0.3px) grayscale(0.25)" }}
+                  />
+                ) : null
+              )}
             </AnimatePresence>
           </div>
         </div>

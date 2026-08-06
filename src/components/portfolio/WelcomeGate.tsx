@@ -46,6 +46,17 @@ export const WelcomeGate = ({ onEnter }: { onEnter: () => void }) => {
     return () => clearInterval(id);
   }, [reduce]);
 
+  /* Preload every frame up front. Without this the browser only starts
+     fetching the next frame the instant React swaps to it, so the
+     crossfade lands on an undecoded image — a visible flash/flicker
+     right at the swap, not a fade. */
+  useEffect(() => {
+    AVATAR_FRAMES.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+  }, []);
+
   /* Pointer spotlight — desktop only, RAF-throttled */
   const spotRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
@@ -161,27 +172,34 @@ export const WelcomeGate = ({ onEnter }: { onEnter: () => void }) => {
               screens it stays beside the text instead of drifting to the bezel. */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <div className="relative mx-auto h-full w-full max-w-[78rem]">
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={frame}
-                  src={AVATAR_FRAMES[frame]}
-                  alt=""
-                  aria-hidden
-                  loading="eager"
-                  decoding="async"
-                  initial={{ opacity: 0, scale: 1.05 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 1.1, ease: "easeInOut" }}
-                  className="absolute right-[-10%] bottom-0 h-[54vh] w-auto object-contain select-none
-                             sm:right-[-2%] sm:h-[64vh] md:right-[2%] md:bottom-[-2%] md:h-[74vh]"
-                  style={{
-                    opacity: 0.16,
-                    filter: "blur(0.5px) grayscale(0.35)",
-                    maskImage: "radial-gradient(ellipse 80% 85% at 55% 50%, black 20%, transparent 72%)",
-                    WebkitMaskImage: "radial-gradient(ellipse 80% 85% at 55% 50%, black 20%, transparent 72%)",
-                  }}
-                />
+              {/* No `mode="wait"` — that sequences exit-then-enter, leaving a
+                  gap where neither frame is visible (the flicker). Both
+                  frames render as absolutely-positioned siblings and cross
+                  fade in place instead. */}
+              <AnimatePresence>
+                {AVATAR_FRAMES.map((src, i) =>
+                  i === frame ? (
+                    <motion.img
+                      key={src}
+                      src={src}
+                      alt=""
+                      aria-hidden
+                      loading="eager"
+                      decoding="async"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 0.16 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 1.1, ease: "easeInOut" }}
+                      className="absolute right-[-10%] bottom-0 h-[54vh] w-auto object-contain select-none
+                                 sm:right-[-2%] sm:h-[64vh] md:right-[2%] md:bottom-[-2%] md:h-[74vh]"
+                      style={{
+                        filter: "blur(0.5px) grayscale(0.35)",
+                        maskImage: "radial-gradient(ellipse 80% 85% at 55% 50%, black 20%, transparent 72%)",
+                        WebkitMaskImage: "radial-gradient(ellipse 80% 85% at 55% 50%, black 20%, transparent 72%)",
+                      }}
+                    />
+                  ) : null
+                )}
               </AnimatePresence>
             </div>
           </div>
