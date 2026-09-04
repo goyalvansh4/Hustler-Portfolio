@@ -53,15 +53,15 @@ Digital Umbrella's own story/mission is not the subject; stick to Vansh's engine
 - Maps, calendars, carousels, third-party integrations. REST + DB end-to-end.
 
 ### Hustlers initiative (founded by Vansh)
-- GoDevelopers Labs — labs.godevelopers.online — interactive SQL practice environment.
-- Start Journey — start-journey.godevelopers.online — learn HTML & CSS the production way.
-- Roadmaps — roadmaps.godevelopers.online — curated roadmaps + community articles.
+- GoDevelopers Labs — labs.godevelopers.space — interactive SQL practice environment.
+- Start Journey — start-journey.godevelopers.space — learn HTML & CSS the production way.
+- Roadmaps — roadmaps.godevelopers.space — curated roadmaps + community articles.
 - Real Sync — realsync.lovable.app — realtime clipboard/file sync across devices.
-- Hustlers Dashboard — dashboard.godevelopers.online — users, permissions, departments, attendance.
-- Contribution Leaderboard — leaderboard.godevelopers.online — live GitHub contribution aggregation.
+- Hustlers Dashboard — dashboard.godevelopers.space — users, permissions, departments, attendance.
+- Contribution Leaderboard — leaderboard.godevelopers.space — live GitHub contribution aggregation.
 - Daily Hissab — dailyhisab.lovable.app — roommate expense tracker, 5+ daily users.
-- Hustler Hub — stage.godevelopers.online — daily 10pm Jitsi standups, streaks.
-- Infra: api.godevelopers.online (Render), dashboards on Vercel.
+- Hustler Hub — stage.godevelopers.space — daily 10pm Jitsi standups, streaks.
+- Infra: api.godevelopers.space (Render), dashboards on Vercel.
 
 ## Character
 Builder. Ships fast, then hardens it. Cares about clean architecture and readable code.

@@ -16,7 +16,7 @@ export const profile = {
     instagram: "https://instagram.com/guptavansh_11",
   },
   resumeUrl:
-    "https://drive.google.com/file/d/1eOyvft2m-WOw-1q1EhkJGQF1Nprgzv0c/view?usp=sharing",
+    "https://drive.google.com/file/d/11eAUCcpeBNBqHeVge0NSRtxaGWhwDL-p/view?usp=sharing",
 };
 
 /* ------------------------------------------------------------------ *
@@ -189,7 +189,7 @@ export const projects: Project[] = [
     desc: "An interactive SQL practice environment — write queries, get instant feedback, and work up from single selects to joins and aggregation against realistic schemas.",
     stack: ["React", "PostgreSQL", "NestJS"],
     tag: "Live",
-    link: "https://labs.godevelopers.online/",
+    link: "https://labs.godevelopers.space/",
     featured: true,
     metric: "Interactive query runner",
   },
@@ -199,7 +199,7 @@ export const projects: Project[] = [
     desc: "Teaches HTML and CSS the way it's actually written on real teams — semantics, accessibility, layout systems and responsive patterns, not toy examples.",
     stack: ["React", "TypeScript", "Tailwind"],
     tag: "Live",
-    link: "https://start-journey.godevelopers.online/",
+    link: "https://start-journey.godevelopers.space/",
     featured: true,
     metric: "Production-grade curriculum",
   },
@@ -209,7 +209,7 @@ export const projects: Project[] = [
     desc: "Learning roadmaps with the best resource picked per topic, plus community articles from any platform — so nobody wastes a week choosing a tutorial.",
     stack: ["Next.js", "NestJS", "PostgreSQL"],
     tag: "Production",
-    link: "https://roadmaps.godevelopers.online/",
+    link: "https://roadmaps.godevelopers.space/",
     featured: true,
     metric: "Curated per topic",
   },
@@ -228,7 +228,7 @@ export const projects: Project[] = [
     desc: "Manages users, permissions, departments, positions and attendance for the whole Hustlers org. Backend on Render, dashboard on Vercel.",
     stack: ["Next.js", "NestJS", "PostgreSQL"],
     tag: "Production",
-    link: "https://dashboard.godevelopers.online",
+    link: "https://dashboard.godevelopers.space",
     metric: "RBAC + attendance",
   },
   {
@@ -237,7 +237,7 @@ export const projects: Project[] = [
     desc: "Aggregates GitHub contributions across the org and every team member in real time — turns quiet work into something the team can actually see.",
     stack: ["React", "GraphQL", "Octokit"],
     tag: "Live",
-    link: "https://leaderboard.godevelopers.online",
+    link: "https://leaderboard.godevelopers.space",
     metric: "Live GitHub aggregation",
   },
   {
@@ -255,7 +255,7 @@ export const projects: Project[] = [
     desc: "Daily 10pm Jitsi standups, streak tracking and a joining flow — the ritual that keeps the engineering team in sync.",
     stack: ["React", "Jitsi", "NestJS"],
     tag: "Internal",
-    link: "https://stage.godevelopers.online/about",
+    link: "https://stage.godevelopers.space/about",
     metric: "Connectig dots...",
   },
 ];
@@ -347,15 +347,15 @@ Digital Umbrella's own story/mission is not the subject; stick to Vansh's engine
 - Maps, calendars, carousels, third-party integrations. REST + DB end-to-end.
 
 ### Hustlers initiative (founded by Vansh)
-- GoDevelopers Labs — labs.godevelopers.online — interactive SQL practice environment.
-- Start Journey — start-journey.godevelopers.online — learn HTML & CSS the production way.
-- Roadmaps — roadmaps.godevelopers.online — curated roadmaps + community articles.
+- GoDevelopers Labs — labs.godevelopers.space — interactive SQL practice environment.
+- Start Journey — start-journey.godevelopers.space — learn HTML & CSS the production way.
+- Roadmaps — roadmaps.godevelopers.space — curated roadmaps + community articles.
 - Real Sync — realsync.lovable.app — realtime clipboard/file sync across devices.
-- Hustlers Dashboard — dashboard.godevelopers.online — users, permissions, departments, attendance.
-- Contribution Leaderboard — leaderboard.godevelopers.online — live GitHub contribution aggregation.
+- Hustlers Dashboard — dashboard.godevelopers.space — users, permissions, departments, attendance.
+- Contribution Leaderboard — leaderboard.godevelopers.space — live GitHub contribution aggregation.
 - Daily Hissab — dailyhisab.lovable.app — roommate expense tracker, 5+ daily users.
-- Hustler Hub — stage.godevelopers.online — daily 10pm Jitsi standups, streaks.
-- Infra: api.godevelopers.online (Render), dashboards on Vercel.
+- Hustler Hub — stage.godevelopers.space — daily 10pm Jitsi standups, streaks.
+- Infra: api.godevelopers.space (Render), dashboards on Vercel.
 
 ## Character
 Builder. Ships fast, then hardens it. Cares about clean architecture and readable code.

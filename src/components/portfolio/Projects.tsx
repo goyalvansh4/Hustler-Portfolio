@@ -7,6 +7,16 @@ import { cn } from "@/lib/utils";
 
 const FILTERS = ["All", "Live", "Production", "Internal"] as const;
 
+/* Strips protocol/www/trailing slash so cards can show a clean, honest
+   hostname — visitors see exactly where a click will take them. */
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+};
+
 /* Same card shape as CompactCard — one per column, two per row, no span.
    "Featured" just means it also gets the metric line above the stack. */
 /* forwardRef: AnimatePresence measures exiting children through a ref, so a
@@ -49,6 +59,7 @@ const FeaturedCard = forwardRef<HTMLAnchorElement, { p: Project; i: number }>(({
       </h3>
       <p className="mt-1.5 font-mono text-[12px] text-primary/70">{p.tagline}</p>
       <p className="mt-4 text-[14px] text-muted-foreground leading-relaxed">{p.desc}</p>
+      <p className="mt-3 font-mono text-[11px] text-muted-foreground/45 truncate">{hostOf(p.link)}</p>
     </div>
 
     <div className="relative mt-7 pt-5 border-t border-border/60">
@@ -96,6 +107,7 @@ const CompactCard = forwardRef<HTMLAnchorElement, { p: Project; i: number }>(({ 
     </h3>
     <p className="mt-1 font-mono text-[11.5px] text-primary/60">{p.tagline}</p>
     <p className="mt-3.5 flex-1 text-[13.5px] text-muted-foreground leading-relaxed">{p.desc}</p>
+    <p className="mt-3 font-mono text-[11px] text-muted-foreground/45 truncate">{hostOf(p.link)}</p>
 
     <div className="mt-6 flex flex-wrap gap-1.5">
       {p.stack.map((s) => (

@@ -205,7 +205,7 @@ export const Hero = () => {
               services and schema behind it. Currently on a no-code commerce builder; on the side
               I run{" "}
               <a
-                href="https://stage.godevelopers.online/about"
+                href="https://stage.godevelopers.space/about"
                 target="_blank"
                 rel="noreferrer"
                 className="text-primary font-medium underline decoration-primary/30 underline-offset-4 hover:decoration-primary transition-colors"
