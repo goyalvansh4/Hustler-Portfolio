@@ -2,18 +2,13 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { profile, chapters } from "@/data/profile";
 import { SectionHeader } from "./SectionHeader";
+import { fadeUp, reveal } from "@/lib/motion";
 import {
   Github, Linkedin, Instagram, Mail, Phone, MapPin,
   ArrowUpRight, Copy, Check, ArrowUp, Clock,
 } from "lucide-react";
 import { LocalTime } from "./LocalTime";
-
-const scrollTo = (id: string) => {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const navH = document.querySelector("header")?.offsetHeight ?? 64;
-  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - navH - 12, behavior: "smooth" });
-};
+import { scrollToId as scrollTo, scrollToTop } from "@/lib/smooth-scroll";
 
 export const Contact = () => {
   const [copied, setCopied] = useState(false);
@@ -34,17 +29,15 @@ export const Contact = () => {
     <section id="contact" className="section pb-0">
       <div className="shell">
         <SectionHeader
-          no="06"
+          no="07"
           kicker="Contact"
           title="Let's build something"
-          lead="Open to full-time roles and select freelance. If you're hiring for full-stack product engineering, the inbox is open."
+          lead="Taking on freelance projects and open to full-time roles. Whether it's a new product, a store or a backend that needs fixing, tell me about it."
         />
 
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          {...reveal}
+          variants={fadeUp}
           className="mt-14 panel panel-lit relative overflow-hidden rounded-2xl"
         >
           <div className="absolute -top-40 -right-32 h-80 w-80 rounded-full bg-primary/[0.09] blur-[120px] pointer-events-none" />
@@ -67,14 +60,17 @@ export const Contact = () => {
               </h3>
 
               <p className="mt-4 text-[14.5px] text-muted-foreground leading-relaxed max-w-[42ch]">
-                I reply to everything — usually within a day. Tell me what you're building and
-                where you're stuck.
+                Share a rough idea, your timeline and budget range. I reply to everything, usually
+                within a day, with next steps and an honest estimate.
               </p>
 
               {/* Primary + secondary. Copy is a tertiary icon action. */}
               <div className="mt-9 flex flex-wrap items-center gap-3">
-                <a href={`mailto:${profile.email}`} className="btn btn-primary btn-lg">
-                  Send an email
+                <a
+                  href={`mailto:${profile.email}?subject=${encodeURIComponent("Project enquiry")}`}
+                  className="btn btn-primary btn-lg"
+                >
+                  Start a project
                   <ArrowUpRight size={15} className="arrow" />
                 </a>
                 <button onClick={copyEmail} className="btn btn-secondary btn-lg" aria-live="polite">
@@ -189,7 +185,7 @@ export const Contact = () => {
               </p>
             </div>
 
-            {/* Sitemap doubles as a recap of the six chapters */}
+            {/* Sitemap doubles as a recap of the chapters */}
             <nav className="flex flex-col gap-3" aria-label="Footer">
               <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-muted-foreground/50">
                 The journey
@@ -216,7 +212,7 @@ export const Contact = () => {
               © {new Date().getFullYear()} Vansh Gupta
             </p>
             <button
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              onClick={scrollToTop}
               className="group inline-flex items-center gap-2 self-start font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground/50 hover:text-primary transition-colors"
             >
               Back to top

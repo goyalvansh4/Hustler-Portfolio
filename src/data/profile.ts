@@ -16,7 +16,7 @@ export const profile = {
     instagram: "https://instagram.com/guptavansh_11",
   },
   resumeUrl:
-    "https://drive.google.com/file/d/11eAUCcpeBNBqHeVge0NSRtxaGWhwDL-p/view?usp=sharing",
+    "https://drive.google.com/file/d/1Xl5iWG36j1OTlGVzd3iDh8nBbEQ-wKGC/view?usp=sharing",
 };
 
 /* ------------------------------------------------------------------ *
@@ -279,6 +279,19 @@ export const education = [
 ];
 
 /* ------------------------------------------------------------------ *
+ * Services — the freelance offer. Each one maps to work already shipped
+ * above, so nothing here is a promise without proof behind it.
+ * ------------------------------------------------------------------ */
+export const services = [
+  { id: "product",  title: "Web apps & SaaS",    body: "Full products, frontend to database. Auth, dashboards, deployed." },
+  { id: "commerce", title: "E-commerce stores",  body: "Catalog, cart, checkout and payments, built many times over." },
+  { id: "sites",    title: "Websites & landing", body: "Fast, SEO-ready sites with motion that feels considered." },
+  { id: "backend",  title: "APIs & backend",     body: "REST or GraphQL services, integrations and cleanups." },
+];
+
+export const processSteps = ["Discovery call", "Fixed quote", "Weekly demos", "Launch & support"];
+
+/* ------------------------------------------------------------------ *
  * The journey — narrative spine for the whole page.
  * ------------------------------------------------------------------ */
 export const chapters = [
@@ -287,7 +300,8 @@ export const chapters = [
   { id: "experience", no: "03", kicker: "Experience", title: "Where I've shipped" },
   { id: "projects",   no: "04", kicker: "Work",       title: "Things I've built" },
   { id: "skills",     no: "05", kicker: "Toolbox",    title: "How I build" },
-  { id: "contact",    no: "06", kicker: "Contact",    title: "Let's build something" },
+  { id: "services",   no: "06", kicker: "Services",   title: "What I can build for you" },
+  { id: "contact",    no: "07", kicker: "Contact",    title: "Let's build something" },
 ];
 
 /* ------------------------------------------------------------------ *
@@ -312,6 +326,7 @@ Users type 1-3 words. Treat these as full questions:
 - "experience" / "resume" → Digital Umbrella now (full-stack, multi-tenant commerce), Feb Tech IT before (2 e-commerce builds + CRM), Web Stack Academy internship.
 - "backend" → NestJS + GraphQL + Prisma + Postgres, with Kafka events and OpenSearch search. Modular services, guards, interceptors, tenant scoping.
 - "frontend" → 6+ themes maintained, 10+ built from scratch, plus a no-code Theme Customizer. Shared token layer is why a new theme takes days.
+- "freelance" / "services" / "price" → takes select freelance projects: web apps & SaaS, e-commerce stores, websites & landing pages, APIs & backend. Process: discovery call → fixed quote → weekly demos → launch & support. Pricing depends on scope — ask them to email what they're building.
 - "contact" / "email" → vanshgupta7668@gmail.com, +91 76684 35747, Roorkee India (IST).
 - "who" / "about" → full-stack engineer at Digital Umbrella, runs the Hustlers initiative, ships constantly.
 - "best" / "proud" → the Theme Customizer + plugin microservice architecture: non-technical users reshape a storefront live, and capabilities install per tenant.

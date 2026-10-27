@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, MotionConfig } from "framer-motion";
+import { startSmoothScroll, setScrollLocked } from "@/lib/smooth-scroll";
+import { startSpotlight } from "@/lib/spotlight";
 import { Navbar }      from "@/components/portfolio/Navbar";
 import { Hero }        from "@/components/portfolio/Hero";
 import { About }       from "@/components/portfolio/About";
+import { Services }    from "@/components/portfolio/Services";
 import { Experience }  from "@/components/portfolio/Experience";
 import { Projects }    from "@/components/portfolio/Projects";
 import { Skills }      from "@/components/portfolio/Skills";
@@ -28,9 +31,13 @@ const Index = () => {
     };
     setMeta(
       "description",
-      "Vansh Gupta — Full Stack Engineer in Roorkee, India. React, Next.js and TypeScript on the frontend; NestJS, GraphQL, Prisma, Postgres, Kafka and OpenSearch behind it. Open to work."
+      "Vansh Gupta — freelance full stack developer in Roorkee, India. Web apps, SaaS, e-commerce stores and APIs built end to end with React, Next.js, NestJS and Postgres. Available for projects and full-time roles."
     );
   }, []);
+
+  useEffect(() => startSmoothScroll(), []);
+  useEffect(() => startSpotlight(), []);
+  useEffect(() => setScrollLocked(gateVisible), [gateVisible]);
 
   const handleGateComplete = () => {
     sessionStorage.setItem("dev-zone-visited", "true");
@@ -38,7 +45,9 @@ const Index = () => {
   };
 
   return (
-    <>
+    /* reducedMotion="user" — every framer animation on the page respects
+       the OS setting without each component checking it. */
+    <MotionConfig reducedMotion="user">
       {/* AnimatePresence here (not just inside WelcomeGate) means React
          keeps this in the tree until its own exit animation completes,
          instead of yanking it out the instant gateVisible flips. Without
@@ -56,10 +65,11 @@ const Index = () => {
         <Experience />
         <Projects />
         <Skills />
+        <Services />
         <Contact />
         <Chatbot />
       </main>
-    </>
+    </MotionConfig>
   );
 };
 

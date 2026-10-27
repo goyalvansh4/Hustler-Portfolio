@@ -1,5 +1,6 @@
 import { forwardRef, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { EASE } from "@/lib/motion";
 import { projects, type Project } from "@/data/profile";
 import { SectionHeader } from "./SectionHeader";
 import { ArrowUpRight } from "lucide-react";
@@ -31,7 +32,7 @@ const FeaturedCard = forwardRef<HTMLAnchorElement, { p: Project; i: number }>(({
     initial={{ opacity: 0, y: 26 }}
     animate={{ opacity: 1, y: 0 }}
     exit={{ opacity: 0, y: -12 }}
-    transition={{ duration: 0.5, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
+    transition={{ duration: 0.5, delay: i * 0.06, ease: EASE }}
     whileHover={{ y: -4 }}
     className="group panel panel-lit glow-border relative overflow-hidden p-6 sm:p-7 flex flex-col"
   >
@@ -88,7 +89,7 @@ const CompactCard = forwardRef<HTMLAnchorElement, { p: Project; i: number }>(({ 
     initial={{ opacity: 0, y: 22 }}
     animate={{ opacity: 1, y: 0 }}
     exit={{ opacity: 0, y: -12 }}
-    transition={{ duration: 0.45, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
+    transition={{ duration: 0.45, delay: i * 0.05, ease: EASE }}
     whileHover={{ y: -4 }}
     className="group panel panel-lit relative overflow-hidden p-6 flex flex-col"
   >

@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { fadeUp as item, reveal, spring, stagger } from "@/lib/motion";
 import { education } from "@/data/profile";
 import { SectionHeader } from "./SectionHeader";
 import { Layers, Server, GitBranch, GraduationCap } from "lucide-react";
@@ -37,26 +38,24 @@ export const About = () => (
           designed than a 50/50 split. */}
       <div className="mt-14 grid lg:grid-cols-12 gap-5 lg:gap-6">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          {...reveal}
+          variants={stagger()}
           className="lg:col-span-7 panel panel-lit p-6 sm:p-9"
         >
-          <p className="kicker">The short version</p>
+          <motion.p variants={item} className="kicker">The short version</motion.p>
 
           {/* Body copy sits at the base step — the fluid t-1 was fine for a
               lead paragraph but too large for three stacked paragraphs. */}
           <div className="mt-6 space-y-4 text-[14.5px] leading-[1.75]">
-            <p className="text-foreground/90">
+            <motion.p variants={item} className="text-foreground/90">
               I never stopped at the component boundary. Every bug that turned out to live one layer
               deeper — API, then schema, then message queue — I followed.
-            </p>
-            <p className="text-muted-foreground">
+            </motion.p>
+            <motion.p variants={item} className="text-muted-foreground">
               What I'm good at is the seam between layers: shaping a schema that won't need a
               migration in two months, and knowing what belongs in a request versus an event.
-            </p>
-            <p className="text-muted-foreground">
+            </motion.p>
+            <motion.p variants={item} className="text-muted-foreground">
               On the side I run{" "}
               <a
                 href="https://stage.godevelopers.space/about"
@@ -67,28 +66,30 @@ export const About = () => (
                 Hustlers
               </a>{" "}
               — a dozen live services and juniors whose PRs I review.
-            </p>
+            </motion.p>
           </div>
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          {...reveal}
+          variants={stagger()}
           className="lg:col-span-5 panel panel-lit p-6 sm:p-9 flex flex-col"
         >
-          <div className="flex items-center gap-2.5">
+          <motion.div variants={item} className="flex items-center gap-2.5">
             <GraduationCap size={15} className="text-secondary" />
             <p className="kicker !text-secondary/90">Education</p>
-          </div>
+          </motion.div>
 
           <ol className="mt-6 relative">
             {/* Vertical rail with dots — a small timeline, consistent with
                 the Experience section's language. */}
             <span className="absolute left-[3px] top-2 bottom-2 w-px bg-gradient-to-b from-primary/50 via-border to-transparent" />
             {education.map((e, i) => (
-              <li key={e.school + e.degree} className={`relative pl-6 ${i ? "mt-6" : ""}`}>
+              <motion.li
+                key={e.school + e.degree}
+                variants={item}
+                className={`relative pl-6 ${i ? "mt-6" : ""}`}
+              >
                 <span
                   className={`absolute left-0 top-[7px] h-[7px] w-[7px] rounded-full ${
                     i === 0 ? "bg-primary shadow-glow-primary" : "bg-border-strong"
@@ -97,11 +98,11 @@ export const About = () => (
                 <p className="text-[15px] font-semibold leading-snug">{e.degree}</p>
                 <p className="mt-1 text-[13px] text-muted-foreground">{e.school}</p>
                 <p className="mt-1.5 font-mono text-[11px] text-primary/60 tnum">{e.period}</p>
-              </li>
+              </motion.li>
             ))}
           </ol>
 
-          <div className="mt-auto pt-8">
+          <motion.div variants={item} className="mt-auto pt-8">
             <div className="rounded-xl border border-border/70 bg-surface-2/40 p-4">
               <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground/60">
                 Currently
@@ -111,30 +112,33 @@ export const About = () => (
                 consumers.
               </p>
             </div>
-          </div>
+          </motion.div>
         </motion.div>
       </div>
 
       {/* Principles — 3-up, equal weight, no CTA. This block informs; it
           doesn't ask for anything. */}
-      <div className="mt-5 lg:mt-6 grid sm:grid-cols-3 gap-5 lg:gap-6">
-        {PRINCIPLES.map(({ Icon, title, body }, i) => (
+      <motion.div
+        {...reveal}
+        variants={stagger()}
+        className="mt-5 lg:mt-6 grid sm:grid-cols-3 gap-5 lg:gap-6"
+      >
+        {PRINCIPLES.map(({ Icon, title, body }) => (
           <motion.div
             key={title}
-            initial={{ opacity: 0, y: 22 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.55, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
+            variants={item}
+            whileHover={{ y: -4 }}
+            transition={spring}
             className="panel panel-lit p-6 group"
           >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.07] text-primary transition-colors duration-300 group-hover:bg-primary/[0.12]">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.07] text-primary transition-all duration-500 ease-out group-hover:bg-primary/[0.12] group-hover:scale-105">
               <Icon size={17} />
             </span>
             <h3 className="mt-5 text-[15px] font-bold leading-snug">{title}</h3>
             <p className="mt-2.5 text-[13.5px] text-muted-foreground leading-relaxed">{body}</p>
           </motion.div>
         ))}
-      </div>
+      </motion.div>
     </div>
   </section>
 );

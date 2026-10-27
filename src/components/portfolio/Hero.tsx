@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { EASE } from "@/lib/motion";
 import { Github, Linkedin, Mail, ArrowRight, ArrowDown, ArrowUpRight } from "lucide-react";
 import { profile, stats } from "@/data/profile";
 import { LocalTimeInline } from "./LocalTime";
+import { scrollToId } from "@/lib/smooth-scroll";
+import { HeroField } from "./hero-field/HeroField";
 
 const ROLES = [
   "multi-tenant commerce platforms",
@@ -125,6 +128,13 @@ export const Hero = () => {
       />
       <div className="absolute -bottom-56 -left-32 w-[560px] h-[560px] rounded-full bg-secondary/[0.07] blur-[150px] pointer-events-none z-[1]" />
 
+      {/* Particle wave — canvas on phones, three.js on desktop (lazy).
+          Masked so it rises out of the bottom edge instead of sitting
+          behind the copy. */}
+      <HeroField
+        className="absolute inset-x-0 bottom-0 h-[58%] sm:h-[62%] z-[1] opacity-70"
+      />
+
       {/* Avatar — decorative. Anchored inside the same max-width as the copy so
           it never strands itself against the bezel on ultrawide displays. */}
       <div className="absolute inset-0 z-[2] hidden lg:block pointer-events-none">
@@ -156,7 +166,7 @@ export const Hero = () => {
             {/* Availability — factual, not a badge collection */}
             <motion.div
               variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.55, ease: EASE }}
               className="pill-live"
             >
               <span className="relative flex h-1.5 w-1.5">
@@ -166,12 +176,30 @@ export const Hero = () => {
               Open to work
             </motion.div>
 
+            {/* Letters rise out of a clipped line one by one. The real
+                text lives in aria-label; the spans are presentational. */}
             <motion.h1
-              variants={{ hidden: { opacity: 0, y: 22 }, show: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+              aria-label={profile.name}
+              variants={{ show: { transition: { staggerChildren: 0.035 } } }}
               className="mt-7 t-6 font-black leading-[0.94]"
             >
-              Vansh Gupta
+              {profile.name.split(" ").map((word, wi) => (
+                <span key={word} aria-hidden className="inline-block overflow-hidden pb-[0.08em] -mb-[0.08em] align-bottom">
+                  {word.split("").map((ch, ci) => (
+                    <motion.span
+                      key={ci}
+                      variants={{
+                        hidden: { y: "105%", opacity: 0 },
+                        show: { y: "0%", opacity: 1, transition: { duration: 0.9, ease: EASE } },
+                      }}
+                      className="inline-block will-change-transform"
+                    >
+                      {ch}
+                    </motion.span>
+                  ))}
+                  {wi === 0 && <span className="inline-block">&nbsp;</span>}
+                </span>
+              ))}
             </motion.h1>
 
             {/* Role line — the fixed prefix carries the identity, the typed
@@ -187,7 +215,7 @@ export const Hero = () => {
                 jump, not a container resize, was the remaining shake. */}
             <motion.p
               variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.65, ease: EASE }}
               className="mt-5 t-1 sm:t-2 font-semibold leading-snug min-h-[2.4em]"
             >
               <span className="text-foreground">Full stack engineer</span>
@@ -198,7 +226,7 @@ export const Hero = () => {
 
             <motion.p
               variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.65, ease: EASE }}
               className="mt-7 text-[15px] sm:text-base text-muted-foreground leading-[1.7] max-w-[34rem]"
             >
               I build features end to end — from the interface a customer touches down to the
@@ -218,18 +246,18 @@ export const Hero = () => {
             {/* Actions — exactly one primary. Résumé is a quiet third tier. */}
             <motion.div
               variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.65, ease: EASE }}
               className="mt-10 flex flex-wrap items-center gap-3"
             >
               <button
-                onClick={() => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })}
+                onClick={() => scrollToId("projects")}
                 className="btn btn-primary btn-lg"
               >
                 View selected work
                 <ArrowRight size={16} className="arrow" />
               </button>
               <button
-                onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
+                onClick={() => scrollToId("contact")}
                 className="btn btn-secondary btn-lg"
               >
                 Get in touch
@@ -248,7 +276,7 @@ export const Hero = () => {
             {/* Socials + location on one quiet line */}
             <motion.div
               variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.6, ease: EASE }}
               className="mt-9 flex items-center gap-1"
             >
               {[
@@ -278,7 +306,7 @@ export const Hero = () => {
           <motion.dl
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.7, delay: 0.5, ease: EASE }}
             className="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-y-7 gap-x-4 max-w-3xl border-t border-border/70 pt-8"
           >
             {stats.map((s) => (
@@ -314,7 +342,7 @@ export const Hero = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.4 }}
-        onClick={() => document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })}
+        onClick={() => scrollToId("about")}
         className="relative z-10 mx-auto mt-6 mb-8 flex flex-col items-center gap-2 group"
         aria-label="Scroll to about"
       >

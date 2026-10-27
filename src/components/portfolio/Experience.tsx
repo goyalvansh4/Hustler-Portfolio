@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { EASE } from "@/lib/motion";
 import { experience } from "@/data/profile";
 import { SectionHeader } from "./SectionHeader";
 import { MapPin } from "lucide-react";
@@ -29,16 +30,22 @@ export const Experience = () => (
       <div className="mt-14 relative">
         {/* Single continuous rail. Fades at the bottom so the timeline
             feels ongoing rather than terminated. */}
-        <span className="absolute left-[15px] sm:left-[19px] top-4 bottom-0 w-px bg-gradient-to-b from-primary/60 via-border to-transparent" />
+        <motion.span
+          initial={{ scaleY: 0 }}
+          whileInView={{ scaleY: 1 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 1.8, ease: EASE }}
+          className="absolute left-[15px] sm:left-[19px] top-4 bottom-0 w-px origin-top bg-gradient-to-b from-primary/60 via-border to-transparent"
+        />
 
         <div className="space-y-5 lg:space-y-6">
           {experience.map((exp, i) => (
             <motion.article
               key={exp.company}
-              initial={{ opacity: 0, y: 26 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-70px" }}
-              transition={{ duration: 0.6, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0, y: 18, filter: "blur(6px)" }}
+              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.85, ease: EASE }}
               className="relative pl-11 sm:pl-16"
             >
               {/* Node — current role is filled and glowing, past roles hollow.

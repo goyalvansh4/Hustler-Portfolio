@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { EASE } from "@/lib/motion";
 import { skillGroups } from "@/data/profile";
 import { SectionHeader } from "./SectionHeader";
 import { Monitor, Server, Network, Wrench } from "lucide-react";
@@ -46,7 +47,7 @@ export const Skills = () => {
                   initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.45, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.45, delay: i * 0.06, ease: EASE }}
                   onClick={() => setActive(g.id)}
                   className={cn(
                     "group relative shrink-0 lg:w-full text-left rounded-xl border transition-all duration-300",
@@ -111,7 +112,7 @@ export const Skills = () => {
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.6, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.6, delay: 0.12, ease: EASE }}
             className="lg:col-span-8 panel panel-lit p-6 sm:p-8 lg:min-h-[26rem]"
           >
             <AnimatePresence mode="wait">
@@ -120,7 +121,7 @@ export const Skills = () => {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.28, ease: EASE }}
               >
                 <p className="kicker">{group.label}</p>
                 <p className="mt-3.5 text-[14.5px] text-muted-foreground leading-relaxed max-w-[52ch]">
@@ -133,7 +134,7 @@ export const Skills = () => {
                       key={item.name}
                       initial={{ opacity: 0, x: -8 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.32, delay: i * 0.035, ease: [0.16, 1, 0.3, 1] }}
+                      transition={{ duration: 0.32, delay: i * 0.035, ease: EASE }}
                       className="group py-3 border-b border-border/50 last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0"
                     >
                       <div className="flex items-center gap-2">

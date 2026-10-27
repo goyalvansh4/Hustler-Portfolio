@@ -246,7 +246,7 @@ export const Chatbot = () => {
               </div>
 
               {/* Thread */}
-              <div ref={scrollRef} className="flex-1 space-y-3.5 overflow-y-auto px-4 py-4">
+              <div ref={scrollRef} data-lenis-prevent className="flex-1 space-y-3.5 overflow-y-auto px-4 py-4">
                 {messages.map((m, i) => {
                   if (m.role === "assistant" && !m.content) return null;
                   return (

@@ -180,6 +180,12 @@
   }
 }
 
+@property --spot {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 /* ==================================================================
    COMPONENT PRIMITIVES
    ================================================================== */
@@ -255,13 +261,19 @@
     border: 1px solid hsl(var(--border));
   }
 
+  /* Spotlight layer: src/lib/spotlight.ts moves --mx/--my and flips
+     --spot; @property lets the glow fade instead of popping. */
   .panel {
-    background: var(--gradient-card);
+    background:
+      radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%),
+        hsl(var(--primary) / calc(0.075 * var(--spot))), transparent 65%),
+      var(--gradient-card);
     border: 1px solid hsl(var(--border));
     border-radius: var(--radius-lg);
     transition: border-color var(--dur-base) var(--ease-out),
                 transform    var(--dur-base) var(--ease-out),
-                box-shadow   var(--dur-base) var(--ease-out);
+                box-shadow   var(--dur-base) var(--ease-out),
+                --spot       var(--dur-slow) var(--ease-out);
   }
   .panel:hover {
     border-color: hsl(var(--border-strong));

@@ -3,16 +3,7 @@ import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { profile, chapters } from "@/data/profile";
-
-const scrollTo = (id: string) => {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const navH = document.querySelector("header")?.offsetHeight ?? 64;
-  window.scrollTo({
-    top: el.getBoundingClientRect().top + window.scrollY - navH - 12,
-    behavior: "smooth",
-  });
-};
+import { scrollToId as scrollTo, setScrollLocked } from "@/lib/smooth-scroll";
 
 export const Navbar = () => {
   const [open, setOpen] = useState(false);
@@ -52,7 +43,8 @@ export const Navbar = () => {
   /* Lock scroll behind the mobile sheet */
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    setScrollLocked(open);
+    return () => { document.body.style.overflow = ""; setScrollLocked(false); };
   }, [open]);
 
   const activeChapter = chapters.find((c) => c.id === active) ?? chapters[0];
@@ -69,7 +61,7 @@ export const Navbar = () => {
       >
         <nav className="shell flex items-center justify-between gap-4">
           {/* Wordmark + current chapter. The chapter readout is the
-              journey cue — you always know which of the six you're in. */}
+              journey cue — you always know which chapter you're in. */}
           <button
             onClick={() => scrollTo("home")}
             className="flex items-center gap-3 shrink-0 group"
@@ -135,7 +127,7 @@ export const Navbar = () => {
               <ArrowUpRight size={13} className="arrow" />
             </a>
             <button onClick={() => scrollTo("contact")} className="btn btn-primary btn-sm">
-              Get in touch
+              Hire me
             </button>
           </div>
 
@@ -187,7 +179,7 @@ export const Navbar = () => {
               transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
               className="fixed top-[4.5rem] inset-x-4 z-50 md:hidden panel panel-lit rounded-2xl overflow-hidden shadow-xl-1"
             >
-              {/* Numbered list — reinforces the six-chapter journey */}
+              {/* Numbered list — reinforces the chapter journey */}
               <nav className="p-2">
                 {chapters.map((c, i) => {
                   const isActive = active === c.id;
@@ -238,7 +230,7 @@ export const Navbar = () => {
                   onClick={() => { scrollTo("contact"); setOpen(false); }}
                   className="btn btn-primary btn-sm"
                 >
-                  Get in touch
+                  Hire me
                 </button>
               </div>
             </motion.div>
