@@ -204,23 +204,23 @@ export const projects: Project[] = [
     metric: "Production-grade curriculum",
   },
   {
-    title: "Hustlers — Roadmaps",
-    tagline: "Curated paths, community-written",
-    desc: "Learning roadmaps with the best resource picked per topic, plus community articles from any platform — so nobody wastes a week choosing a tutorial.",
+    title: "Hustlers Journey",
+    tagline: "Your progress, in one place",
+    desc: "The learner-facing dashboard of the Hustlers org — follow your journey, see where you stand and what to pick up next.",
     stack: ["Next.js", "NestJS", "PostgreSQL"],
     tag: "Production",
-    link: "https://roadmaps.godevelopers.space/",
+    link: "https://journey.godevelopers.space/",
     featured: true,
-    metric: "Curated per topic",
+    metric: "Learner dashboard",
   },
   {
-    title: "Real Sync",
-    tagline: "Your clipboard, everywhere",
-    desc: "Real-time clipboard and file sync across devices — push text, images or PDFs from one screen and have them land instantly on another.",
-    stack: ["React", "WebSockets", "Node.js"],
+    title: "DSA Real World",
+    tagline: "Ship a solution in one click",
+    desc: "A contributor console for the DSA repo — paste a LeetCode or GFG solution and it lands exactly where the repo expects, with an AI-written intuition.md credited to you, GitHub-verified commits and a streak tracker.",
+    stack: ["React", "GitHub API", "Supabase"],
     tag: "Live",
-    link: "https://realsync.lovable.app/",
-    metric: "Realtime across devices",
+    link: "https://dsa-real-world.lovable.app/",
+    metric: "One-click repo commits",
   },
   {
     title: "Hustlers Dashboard",
@@ -241,13 +241,13 @@ export const projects: Project[] = [
     metric: "Live GitHub aggregation",
   },
   {
-    title: "Daily Hissab",
-    tagline: "Splitwise, minus the bloat",
-    desc: "Shared expense tracker for roommates — settlements, reports and live syncing. Used daily by 5+ people, which is the only metric that matters.",
-    stack: ["React", "Supabase", "Tailwind"],
+    title: "FairShare",
+    tagline: "Shared expenses, made fair",
+    desc: "Group expense manager — split bills, track who owes whom and settle up with confidence, with invite links to bring a group in.",
+    stack: ["React", "Cloudflare Workers", "Tailwind"],
     tag: "Live",
-    link: "https://dailyhisab.lovable.app/",
-    metric: "5+ daily users",
+    link: "https://fairshare.guptavansh5747.workers.dev/",
+    metric: "Split & settle up",
   },
   {
     title: "Hustler Hub",
@@ -322,7 +322,7 @@ Never mention being an AI/LLM or name any model. Off-topic → one friendly line
 Users type 1-3 words. Treat these as full questions:
 - "stack" / "tech" / "skills" → the four layers: frontend (React/Next/TS), backend (NestJS/GraphQL/Prisma/Postgres), platform (Kafka/OpenSearch/microservices/Docker), craft (Git, CI/CD, reviews). Name the strongest proof.
 - "hire" / "available" / "job" → yes, open to full-time and select freelance. Give email + resume link. Say what kind of role fits: full-stack product engineering.
-- "projects" / "work" → 3 best with one line each: GoDevelopers Labs (interactive SQL practice), Start Journey (learn HTML/CSS the production way), Roadmaps (curated learning paths). Offer more.
+- "projects" / "work" → 3 best with one line each: GoDevelopers Labs (interactive SQL practice), Start Journey (learn HTML/CSS the production way), Hustlers Journey (learner dashboard). Offer more.
 - "experience" / "resume" → Digital Umbrella now (full-stack, multi-tenant commerce), Feb Tech IT before (2 e-commerce builds + CRM), Web Stack Academy internship.
 - "backend" → NestJS + GraphQL + Prisma + Postgres, with Kafka events and OpenSearch search. Modular services, guards, interceptors, tenant scoping.
 - "frontend" → 6+ themes maintained, 10+ built from scratch, plus a no-code Theme Customizer. Shared token layer is why a new theme takes days.
@@ -364,11 +364,11 @@ Digital Umbrella's own story/mission is not the subject; stick to Vansh's engine
 ### Hustlers initiative (founded by Vansh)
 - GoDevelopers Labs — labs.godevelopers.space — interactive SQL practice environment.
 - Start Journey — start-journey.godevelopers.space — learn HTML & CSS the production way.
-- Roadmaps — roadmaps.godevelopers.space — curated roadmaps + community articles.
-- Real Sync — realsync.lovable.app — realtime clipboard/file sync across devices.
+- Hustlers Journey — journey.godevelopers.space — learner dashboard to follow progress.
+- DSA Real World — dsa-real-world.lovable.app — one-click DSA solution commits to the repo with AI intuition notes.
 - Hustlers Dashboard — dashboard.godevelopers.space — users, permissions, departments, attendance.
 - Contribution Leaderboard — leaderboard.godevelopers.space — live GitHub contribution aggregation.
-- Daily Hissab — dailyhisab.lovable.app — roommate expense tracker, 5+ daily users.
+- FairShare — fairshare.guptavansh5747.workers.dev — group expense splitting and settling.
 - Hustler Hub — stage.godevelopers.space — daily 10pm Jitsi standups, streaks.
 - Infra: api.godevelopers.space (Render), dashboards on Vercel.
 

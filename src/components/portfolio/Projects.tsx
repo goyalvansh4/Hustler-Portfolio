@@ -18,11 +18,11 @@ const hostOf = (url: string) => {
   }
 };
 
-/* Same card shape as CompactCard — one per column, two per row, no span.
-   "Featured" just means it also gets the metric line above the stack. */
+/* One card shape for every project — same padding, type scale and arrow —
+   so the grid reads as a set. Two per row, equal heights. */
 /* forwardRef: AnimatePresence measures exiting children through a ref, so a
    plain function component silently loses its exit animation. */
-const FeaturedCard = forwardRef<HTMLAnchorElement, { p: Project; i: number }>(({ p, i }, ref) => (
+const ProjectCard = forwardRef<HTMLAnchorElement, { p: Project; i: number }>(({ p, i }, ref) => (
   <motion.a
     ref={ref}
     href={p.link}
@@ -34,7 +34,7 @@ const FeaturedCard = forwardRef<HTMLAnchorElement, { p: Project; i: number }>(({
     exit={{ opacity: 0, y: -12 }}
     transition={{ duration: 0.5, delay: i * 0.06, ease: EASE }}
     whileHover={{ y: -4 }}
-    className="group panel panel-lit glow-border relative overflow-hidden p-6 sm:p-7 flex flex-col"
+    className="group panel panel-lit glow-border relative overflow-hidden h-full p-6 sm:p-7 flex flex-col"
   >
     {/* Corner wash that lights up on hover — motion without movement */}
     <span
@@ -77,47 +77,7 @@ const FeaturedCard = forwardRef<HTMLAnchorElement, { p: Project; i: number }>(({
     </div>
   </motion.a>
 ));
-FeaturedCard.displayName = "FeaturedCard";
-
-const CompactCard = forwardRef<HTMLAnchorElement, { p: Project; i: number }>(({ p, i }, ref) => (
-  <motion.a
-    ref={ref}
-    href={p.link}
-    target="_blank"
-    rel="noreferrer"
-    layout
-    initial={{ opacity: 0, y: 22 }}
-    animate={{ opacity: 1, y: 0 }}
-    exit={{ opacity: 0, y: -12 }}
-    transition={{ duration: 0.45, delay: i * 0.05, ease: EASE }}
-    whileHover={{ y: -4 }}
-    className="group panel panel-lit relative overflow-hidden p-6 flex flex-col"
-  >
-    <div className="flex items-start justify-between gap-3">
-      <span className={cn("chip", p.tag === "Live" || p.tag === "Production" ? "chip-accent" : "")}>
-        {p.tag}
-      </span>
-      <ArrowUpRight
-        size={15}
-        className="shrink-0 mt-1 text-muted-foreground/40 transition-all duration-300 group-hover:text-primary group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-      />
-    </div>
-
-    <h3 className="mt-5 t-1 font-bold leading-snug transition-colors duration-300 group-hover:text-primary">
-      {p.title}
-    </h3>
-    <p className="mt-1 font-mono text-[11.5px] text-primary/60">{p.tagline}</p>
-    <p className="mt-3.5 flex-1 text-[13.5px] text-muted-foreground leading-relaxed">{p.desc}</p>
-    <p className="mt-3 font-mono text-[11px] text-muted-foreground/45 truncate">{hostOf(p.link)}</p>
-
-    <div className="mt-6 flex flex-wrap gap-1.5">
-      {p.stack.map((s) => (
-        <span key={s} className="chip">{s}</span>
-      ))}
-    </div>
-  </motion.a>
-));
-CompactCard.displayName = "CompactCard";
+ProjectCard.displayName = "ProjectCard";
 
 export const Projects = () => {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
@@ -193,18 +153,12 @@ export const Projects = () => {
           </motion.div>
         </div>
 
-        {/* Fixed 2-column grid at every breakpoint from sm up. Featured
-            cards span both columns as a full-width banner; compact cards
-            sit one per column beneath — no tier where a card gets stranded
-            in half a row. */}
-        <motion.div layout className="mt-14 grid sm:grid-cols-2 gap-5 lg:gap-6">
+        {/* Fixed 2-column grid from sm up; auto-rows-fr keeps every row's
+            cards the same height. */}
+        <motion.div layout className="mt-14 grid sm:grid-cols-2 auto-rows-fr gap-5 lg:gap-6">
           <AnimatePresence mode="popLayout">
             {shown.map((p, i) =>
-              p.featured ? (
-                <FeaturedCard key={p.title} p={p} i={i} />
-              ) : (
-                <CompactCard key={p.title} p={p} i={i} />
-              )
+              <ProjectCard key={p.title} p={p} i={i} />
             )}
           </AnimatePresence>
         </motion.div>

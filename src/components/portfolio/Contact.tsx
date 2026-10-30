@@ -159,7 +159,7 @@ export const Contact = () => {
                   href={profile.resumeUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn btn-secondary w-full"
+                  className="btn btn-secondary btn-lg w-full"
                 >
                   Download résumé
                   <ArrowUpRight size={14} className="arrow" />

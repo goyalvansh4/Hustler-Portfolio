@@ -338,6 +338,15 @@
     cursor: pointer;
   }
   .btn:active { transform: scale(0.975); }
+  /* The global focus ring squares off corners; keep the pill shape. */
+  .btn:focus-visible { border-radius: 99px; }
+
+  /* Fixed heights per size so icon / no-icon / bordered / borderless
+     buttons all line up when placed side by side. Border is always
+     present (transparent on primary) so box sizes match. */
+  .btn { min-height: 2.75rem; border: 1px solid transparent; }
+  .btn-sm { min-height: 2.25rem; }
+  .btn-lg { min-height: 3.25rem; }
 
   /* Tier 1 — the single most important action */
   .btn-primary {
