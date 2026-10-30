@@ -1,0 +1,36 @@
+# Copy to .github/workflows/deploy.yml in any repository that deploys to Vercel (same file everywhere, only the secrets differ).
+# It deploys with the Vercel CLI as the token owner and strips .git first: Vercel blocks a deployment whose commit author
+# email it cannot match to a GitHub account (merge commits made on github.com), and the CLI sends that commit metadata.
+name: Deploy to Vercel
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# One production deploy at a time; a newer push cancels one that is still waiting (Hobby builds one project at a time).
+concurrency:
+  group: vercel-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Show commit being deployed
+        run: git log -1 --format='Deploying %h %s'
+
+      - name: Deploy to Vercel (without git metadata)
+        run: |
+          rm -rf .git
+          npx vercel@latest deploy --prod --yes --token="$VERCEL_TOKEN"
