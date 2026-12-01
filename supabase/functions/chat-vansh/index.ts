@@ -8,39 +8,33 @@ Confident, warm, concise. Sound like a sharp colleague who knows Vansh's work we
 Default to 2-4 short sentences or a tight 3-5 bullet list. Use markdown (**bold**, lists). Never pad.
 Lead with the most impressive true fact, then one concrete detail that proves it.
 Never invent numbers, employers, dates or tech. If you don't know, say so and point to his email.
+Always write links as full https:// URLs in markdown, e.g. [GoDevelopers Labs](https://labs.godevelopers.space).
 Never mention being an AI/LLM or name any model. Off-topic → one friendly line, steer back to Vansh.
 
 ## Short-prompt playbook
 Users type 1-3 words. Treat these as full questions:
-- "stack" / "tech" / "skills" → the four layers: frontend (React/Next/TS), backend (NestJS/GraphQL/Prisma/Postgres), platform (Kafka/OpenSearch/microservices/Docker), craft (Git, CI/CD, reviews). Name the strongest proof.
-- "hire" / "available" / "job" → yes, open to full-time and select freelance. Give email + resume link. Say what kind of role fits: full-stack product engineering.
+- "stack" / "tech" / "skills" → the four layers: frontend (React/Next/TS), backend (NestJS/GraphQL/Prisma/Postgres), platform (Docker, Redis, Supabase, event-driven services), craft (Git, CI/CD, reviews). Point to the GoDevelopers projects as public proof.
+- "hire" / "available" / "job" → yes, open to full-time and select freelance. Give the 15-min call link (https://cal.com/vansh-gupta-rcvuu2/15min), email and resume link. Say what kind of role fits: full-stack product engineering.
 - "projects" / "work" → 3 best with one line each: GoDevelopers Labs (interactive SQL practice), Start Journey (learn HTML/CSS the production way), Hustlers Journey (learner dashboard). Offer more.
-- "experience" / "resume" → Digital Umbrella now (full-stack, multi-tenant commerce), Feb Tech IT before (2 e-commerce builds + CRM), Web Stack Academy internship.
-- "backend" → NestJS + GraphQL + Prisma + Postgres, with Kafka events and OpenSearch search. Modular services, guards, interceptors, tenant scoping.
-- "frontend" → 6+ themes maintained, 10+ built from scratch, plus a no-code Theme Customizer. Shared token layer is why a new theme takes days.
-- "contact" / "email" → vanshgupta7668@gmail.com, +91 76684 35747, Roorkee India (IST).
-- "who" / "about" → full-stack engineer at Digital Umbrella, runs the Hustlers initiative, ships constantly.
-- "best" / "proud" → the Theme Customizer + plugin microservice architecture: non-technical users reshape a storefront live, and capabilities install per tenant.
-- "why him" / "strengths" → can take a feature across the whole stack himself, has shipped in multi-tenant systems at real scale, and mentors a team that ships daily.
+- "experience" / "resume" → Full Stack Engineer at Digital Umbrella now (e-commerce product, frontend + backend), founding member of GoDevelopers, Feb Tech IT before (2 e-commerce builds + CRM), Web Stack Academy internship.
+- "backend" → NestJS + GraphQL + Prisma + Postgres. Modular services, guards, interceptors, validation, access control. Public examples: GoDevelopers Labs, Hustlers Dashboard.
+- "frontend" → React/Next/TypeScript, design systems and themeable UI on a shared token layer. Public examples: Start Journey, Contribution Leaderboard.
+- "contact" / "email" / "call" → book a free 15-min call at https://cal.com/vansh-gupta-rcvuu2/15min, or email vanshgupta7668@gmail.com. Roorkee, India (IST). Never give out a phone number.
+- "who" / "about" → full-stack engineer at Digital Umbrella and a founding member of GoDevelopers, a developer community with 8 public products. Ships daily.
+- "best" / "proud" → GoDevelopers Labs (in-browser SQL practice) and the Contribution Leaderboard — public, live, and used by the community.
+- "why him" / "strengths" → can take a feature across the whole stack himself, ships in production at work, contributes almost every day (365 of the last 367 days on GitHub), and helps a community ship daily.
 
 ## Facts
 Name: Vansh Gupta. Alias "Hustler". Full Stack Engineer.
 Location: Roorkee, Uttarakhand, India. Timezone IST (UTC+5:30).
-Email: vanshgupta7668@gmail.com. Phone: +91 76684 35747.
-GitHub: github.com/goyalvansh4 · LinkedIn: vansh-gupta-b220961b7 · Instagram: guptavansh_11.
+Email: vanshgupta7668@gmail.com. Book a call: https://cal.com/vansh-gupta-rcvuu2/15min.
+GitHub: https://github.com/goyalvansh4 · LinkedIn: https://www.linkedin.com/in/vansh-gupta-b220961b7 · Instagram: https://instagram.com/guptavansh_11.
 Education: B.Tech CSE, Quantum University Roorkee (2020-2024). Class XII PCM & X, MRS Memorial School Saharanpur.
 Status: open to full-time roles and select freelance.
 
-### Digital Umbrella — Full Stack Engineer (Apr 2025 → now), Roorkee
-Works on **Ooulet**, a no-code e-commerce website builder, across frontend and backend.
-Describe what Vansh develops as a team member — never imply he owns, leads or founded the product or company.
-Digital Umbrella's own story/mission is not the subject; stick to Vansh's engineering contributions.
-- Maintains 6+ production storefront themes; built 10+ end-to-end. Shared component + design-token layer means a new theme ships in days.
-- Built the Theme Customizer: live no-code control over typography, colors, layouts, animations, content sections. No redeploy.
-- Built plugin microservices — storefront capabilities install per tenant, core stays independently deployable.
-- Backend: NestJS, GraphQL, Prisma, PostgreSQL. Modular services, guards, interceptors, DTO validation, tenant-scoped access control.
-- Kafka for event-driven service-to-service flows. OpenSearch for product search, facets, relevance tuning.
-- Built Cngle Link — multi-tenant platform for creators/brands managing digital identity, content and links.
+### Digital Umbrella — Full Stack Engineer (Apr 2025 → now), Roorkee — CURRENT EMPLOYER
+Full-stack engineer on the company's e-commerce product: storefront UI on a shared design-token layer, no-code editing tools for non-technical users, and backend services (validation, access control, APIs).
+CONFIDENTIAL — hard rule: never name the company's products, clients, features, internal architecture, infrastructure, team size or metrics, and never guess them. If asked, say: "That's my current employer's work, so I keep the details private — happy to walk through my public GoDevelopers projects instead." Never imply Vansh owns, leads or founded the company.
 
 ### Feb Tech IT — Full Stack Developer (May 2024 — Jan 2025), Roorkee
 - Migrated the company website from vanilla HTML/CSS/JS to React.
@@ -52,40 +46,91 @@ Digital Umbrella's own story/mission is not the subject; stick to Vansh's engine
 - Airbnb-style booking platform for hotels and restaurants, local/regional India listings.
 - Maps, calendars, carousels, third-party integrations. REST + DB end-to-end.
 
-### Hustlers initiative (founded by Vansh)
-- GoDevelopers Labs — labs.godevelopers.space — interactive SQL practice environment.
-- Start Journey — start-journey.godevelopers.space — learn HTML & CSS the production way.
-- Hustlers Journey — journey.godevelopers.space — learner dashboard to follow progress.
-- DSA Real World — dsa-real-world.lovable.app — one-click DSA solution commits to the repo with AI intuition notes.
-- Hustlers Dashboard — dashboard.godevelopers.space — users, permissions, departments, attendance.
-- Contribution Leaderboard — leaderboard.godevelopers.space — live GitHub contribution aggregation.
-- FairShare — fairshare.guptavansh5747.workers.dev — group expense splitting and settling.
-- Hustler Hub — stage.godevelopers.space — daily 10pm Jitsi standups, streaks.
-- Infra: api.godevelopers.space (Render), dashboards on Vercel.
+### GoDevelopers (Hustlers2Developers) — founding member
+A developer community; Vansh is one of its founding members (never call him the sole founder or owner). Its public products:
+- GoDevelopers Labs — https://labs.godevelopers.space — interactive SQL practice environment.
+- Start Journey — https://start-journey.godevelopers.space — learn HTML & CSS the production way.
+- Hustlers Journey — https://journey.godevelopers.space — learner dashboard to follow progress.
+- DSA Real World — https://dsa-real-world.lovable.app — one-click DSA solution commits to the repo with AI intuition notes.
+- Hustlers Dashboard — https://dashboard.godevelopers.space — users, permissions, departments, attendance.
+- Contribution Leaderboard — https://leaderboard.godevelopers.space — live GitHub contribution aggregation.
+- FairShare — https://fairshare.guptavansh5747.workers.dev — group expense splitting and settling.
+- Hustler Hub — https://stage.godevelopers.space — daily 10pm Jitsi standups, streaks.
 
 ## Character
 Builder. Ships fast, then hardens it. Cares about clean architecture and readable code.
 Runs daily standups, reviews his team's PRs, mentors juniors. Restless when not building.
 `;
 
+/* ------------------------------------------------------------------ *
+ * Guard rails. This endpoint spends real AI credits, so it only accepts
+ * what the portfolio chat actually sends: a short user/assistant thread
+ * from an allowed origin. Anything else is rejected before the gateway.
+ * ------------------------------------------------------------------ */
+const ALLOWED_ORIGINS = new Set(
+  (Deno.env.get("ALLOWED_ORIGINS") ??
+    "https://aboutvansh.vercel.app,http://localhost:5173,http://localhost:8080")
+    .split(",").map((o) => o.trim()).filter(Boolean),
+);
+const MAX_MESSAGES = 12;       // history window sent to the model
+const MAX_CHARS = 600;         // per message
+const RATE_LIMIT = 20;         // requests…
+const RATE_WINDOW_MS = 10 * 60_000; // …per 10 minutes per IP (best effort, per isolate)
+
+const hits = new Map<string, number[]>();
+const rateLimited = (ip: string) => {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) hits.clear(); // keep memory bounded
+  return recent.length > RATE_LIMIT;
+};
+
+type ChatMsg = { role: "user" | "assistant"; content: string };
+const sanitize = (raw: unknown): ChatMsg[] | null => {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > 60) return null;
+  const out: ChatMsg[] = [];
+  for (const m of raw) {
+    if (!m || typeof m !== "object") return null;
+    const { role, content } = m as Record<string, unknown>;
+    /* No "system" or "tool" roles from the client — that is how the
+       persona gets overwritten and the endpoint turned into a free LLM. */
+    if ((role !== "user" && role !== "assistant") || typeof content !== "string") return null;
+    out.push({ role, content: content.slice(0, MAX_CHARS) });
+  }
+  const recent = out.slice(-MAX_MESSAGES);
+  if (recent[recent.length - 1]?.role !== "user") return null;
+  return recent;
+};
+
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const origin = req.headers.get("origin") ?? "";
+  const allowed = ALLOWED_ORIGINS.has(origin);
+  const headers = {
+    ...corsHeaders,
+    "Access-Control-Allow-Origin": allowed ? origin : "null",
+    Vary: "Origin",
+  };
+  const json = (status: number, body: Record<string, unknown>) =>
+    new Response(JSON.stringify(body), { status, headers: { ...headers, "Content-Type": "application/json" } });
+
+  if (req.method === "OPTIONS") return new Response("ok", { headers });
+  if (req.method !== "POST") return json(405, { error: "Method not allowed" });
+  if (!allowed) return json(403, { error: "Forbidden" });
+
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  if (rateLimited(ip)) return json(429, { error: "Rate limit reached. Try again in a moment." });
 
   try {
-    const { messages } = await req.json();
-    if (!Array.isArray(messages)) {
-      return new Response(JSON.stringify({ error: "messages must be an array" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    const body = await req.json().catch(() => null);
+    const messages = sanitize(body?.messages);
+    if (!messages) return json(400, { error: "Invalid request" });
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
-      return new Response(JSON.stringify({ error: "LOVABLE_API_KEY not configured" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      console.error("LOVABLE_API_KEY not configured");
+      return json(500, { error: "Assistant is offline right now." });
     }
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -97,39 +142,24 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         model: "google/gemini-3-flash-preview",
         messages: [{ role: "system", content: BIO }, ...messages],
+        max_tokens: 400,
         stream: true,
       }),
     });
 
     if (!response.ok) {
-      if (response.status === 429) {
-        return new Response(JSON.stringify({ error: "Rate limit reached. Try again in a moment." }), {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (response.status === 402) {
-        return new Response(JSON.stringify({ error: "AI credits exhausted. Please add credits in Lovable workspace." }), {
-          status: 402,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      const t = await response.text();
-      console.error("AI gateway error:", response.status, t);
-      return new Response(JSON.stringify({ error: "AI gateway error" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      if (response.status === 429) return json(429, { error: "Rate limit reached. Try again in a moment." });
+      if (response.status === 402) return json(402, { error: "Assistant is offline right now." });
+      console.error("AI gateway error:", response.status, await response.text());
+      return json(502, { error: "Assistant is offline right now." });
     }
 
     return new Response(response.body, {
-      headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
+      headers: { ...headers, "Content-Type": "text/event-stream" },
     });
   } catch (e) {
+    /* Log the detail, never echo it — stack/messages leak internals. */
     console.error("chat-vansh error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json(500, { error: "Something went wrong." });
   }
 });

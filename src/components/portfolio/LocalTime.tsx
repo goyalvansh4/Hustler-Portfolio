@@ -41,7 +41,7 @@ export const LocalTime = ({ showStatus = true }: { showStatus?: boolean }) => {
   return (
     <span className="inline-flex items-center gap-2">
       <span className="tnum text-foreground/85">{time}</span>
-      <span className="text-muted-foreground/50">IST</span>
+      <span className="text-muted-faint">IST</span>
       {showStatus && (
         <>
           <span className="h-2.5 w-px bg-border-strong" />
@@ -51,7 +51,7 @@ export const LocalTime = ({ showStatus = true }: { showStatus?: boolean }) => {
                 awake ? "bg-primary animate-pulse" : "bg-muted-foreground/40"
               }`}
             />
-            <span className="text-muted-foreground/70">
+            <span className="text-muted-faint">
               {awake ? "probably awake" : "asleep"}
             </span>
           </span>
@@ -66,7 +66,7 @@ export const LocalTimeInline = () => {
   const time = useIndiaTime();
   return (
     <span className="tnum">
-      {time} <span className="text-muted-foreground/50">IST</span>
+      {time} <span className="text-muted-faint">IST</span>
     </span>
   );
 };

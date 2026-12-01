@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { EASE } from "@/lib/motion";
 import { experience } from "@/data/profile";
 import { SectionHeader } from "./SectionHeader";
-import { MapPin } from "lucide-react";
+import { MapPin, ChevronDown } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 /* Bullets carry **bold** markers so the data file stays readable and the
    emphasis lives with the copy rather than in JSX. */
@@ -17,6 +19,38 @@ const renderBold = (text: string) =>
     )
   );
 
+/* Three strongest bullets up front; the rest behind one tap. A skimmer
+   gets the signal in seconds, a deep reader loses nothing. */
+const Points = ({ points }: { points: string[] }) => {
+  const [open, setOpen] = useState(false);
+  /* Phones get the two strongest; wider screens three. */
+  const PREVIEW = useIsMobile() ? 2 : 3;
+  const hidden = points.length - PREVIEW;
+  const shown = open || hidden <= 0 ? points : points.slice(0, PREVIEW);
+  return (
+    <>
+      <ul className="mt-6 space-y-3">
+        {shown.map((p, idx) => (
+          <li key={idx} className="flex gap-3 text-[14px] sm:text-[14.5px] text-muted-foreground leading-[1.7]">
+            <span className="mt-[10px] h-1 w-1 shrink-0 rounded-full bg-primary/80" />
+            <span>{renderBold(p)}</span>
+          </li>
+        ))}
+      </ul>
+      {hidden > 0 && (
+        <button
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="mt-4 -ml-1 inline-flex min-h-[44px] items-center gap-1.5 px-1 text-[13px] font-semibold text-primary hover:text-primary-glow transition-colors"
+        >
+          {open ? "Show less" : `+${hidden} more`}
+          <ChevronDown size={14} className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+        </button>
+      )}
+    </>
+  );
+};
+
 export const Experience = () => (
   <section id="experience" className="section">
     <div className="shell">
@@ -24,7 +58,6 @@ export const Experience = () => (
         no="03"
         kicker="Experience"
         title="Where I've shipped"
-        lead="Three roles, one direction — each one pushed me further down the stack."
       />
 
       <div className="mt-14 relative">
@@ -74,33 +107,23 @@ export const Experience = () => (
                     <h3 className="t-1 font-bold leading-snug">{exp.role}</h3>
                     <p className="mt-1 text-[15px] font-semibold text-primary">{exp.company}</p>
                   </div>
-                  <div className="shrink-0 sm:text-right font-mono text-[11px] text-muted-foreground">
+                  <div className="shrink-0 sm:text-right text-[13px] text-muted-foreground tnum">
                     {i === 0 && (
-                      <span className="chip chip-accent mb-2 sm:ml-auto">
+                      <span className="chip chip-accent font-sans font-semibold mb-2 sm:ml-auto">
                         <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
                         Current
                       </span>
                     )}
                     <p className="tnum">{exp.period}</p>
-                    <p className="mt-1.5 flex items-center gap-1.5 sm:justify-end text-muted-foreground/70">
+                    <p className="mt-1.5 flex items-center gap-1.5 sm:justify-end text-muted-faint">
                       <MapPin size={10} className="shrink-0" />
                       {exp.location}
                     </p>
                   </div>
                 </div>
 
-                <p className="mt-5 text-[14.5px] text-foreground/80 leading-relaxed border-l-2 border-primary/30 pl-4">
-                  {renderBold(exp.summary)}
-                </p>
 
-                <ul className="mt-6 space-y-3">
-                  {exp.points.map((p, idx) => (
-                    <li key={idx} className="flex gap-3 text-[13.5px] sm:text-[14.5px] text-muted-foreground leading-[1.7]">
-                      <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-primary/60" />
-                      <span>{renderBold(p)}</span>
-                    </li>
-                  ))}
-                </ul>
+                <Points points={exp.points} />
 
                 <div className="mt-6 pt-5 border-t border-border/60 flex flex-wrap gap-1.5">
                   {exp.stack.map((s) => (

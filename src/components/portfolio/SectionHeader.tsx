@@ -23,7 +23,7 @@ export const SectionHeader = ({
     className={align === "center" ? "flex flex-col items-center text-center" : "flex flex-col items-start"}
   >
     <motion.div variants={fadeUp} className="flex items-center gap-3">
-      <span className="font-mono text-[11px] font-semibold text-primary/50 tnum">{no}</span>
+      <span className="font-mono text-[11px] font-semibold text-primary/90 tnum">{no}</span>
       {/* Rule draws in from the number — small, but it gives each
           section a distinct "start" beat. */}
       <motion.span

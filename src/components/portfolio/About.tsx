@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { fadeUp as item, reveal, spring, stagger } from "@/lib/motion";
 import { education } from "@/data/profile";
 import { SectionHeader } from "./SectionHeader";
+import { Activity } from "./Activity";
 import { Layers, Server, GitBranch, GraduationCap } from "lucide-react";
 
 /* Three principles, each tied to something he actually built. Abstract
@@ -10,17 +11,17 @@ const PRINCIPLES = [
   {
     Icon: Layers,
     title: "Build the system, not the screen",
-    body: "Themes stay maintainable because they share one token layer. Fix it once, every surface inherits it.",
+    body: "Fix it once in the token layer; every screen inherits it.",
   },
   {
     Icon: Server,
     title: "Boundaries before features",
-    body: "Guards, validation and tenant scoping go in before the endpoint does. Retrofitting isolation is a rewrite, not a patch.",
+    body: "Validation and access control go in before the endpoint.",
   },
   {
     Icon: GitBranch,
     title: "Ship, then harden",
-    body: "Get it in front of real users, watch what breaks, then make that part boring.",
+    body: "Real users first. Then make whatever broke boring.",
   },
 ];
 
@@ -31,7 +32,6 @@ export const About = () => (
         no="02"
         kicker="About"
         title="Frontend was the starting point, not the ceiling"
-        lead="I work on systems where one bad abstraction shows up in every tenant at once. That teaches you to think in layers, fast."
       />
 
       {/* 12-col grid: story takes 7, education 5. Asymmetry reads more
@@ -48,24 +48,11 @@ export const About = () => (
               lead paragraph but too large for three stacked paragraphs. */}
           <div className="mt-6 space-y-4 text-[14.5px] leading-[1.75]">
             <motion.p variants={item} className="text-foreground/90">
-              I never stopped at the component boundary. Every bug that turned out to live one layer
-              deeper — API, then schema, then message queue — I followed.
+              When a bug lives one layer deeper — API, schema, queue — I follow it. The seams
+              between layers are where I'm most useful.
             </motion.p>
             <motion.p variants={item} className="text-muted-foreground">
-              What I'm good at is the seam between layers: shaping a schema that won't need a
-              migration in two months, and knowing what belongs in a request versus an event.
-            </motion.p>
-            <motion.p variants={item} className="text-muted-foreground">
-              On the side I run{" "}
-              <a
-                href="https://stage.godevelopers.space/about"
-                target="_blank"
-                rel="noreferrer"
-                className="text-primary font-medium underline decoration-primary/30 underline-offset-4 hover:decoration-primary transition-colors"
-              >
-                Hustlers
-              </a>{" "}
-              — a dozen live services and juniors whose PRs I review.
+              At GoDevelopers I review PRs and help juniors ship, every day.
             </motion.p>
           </div>
         </motion.div>
@@ -97,14 +84,14 @@ export const About = () => (
                 />
                 <p className="text-[15px] font-semibold leading-snug">{e.degree}</p>
                 <p className="mt-1 text-[13px] text-muted-foreground">{e.school}</p>
-                <p className="mt-1.5 font-mono text-[11px] text-primary/60 tnum">{e.period}</p>
+                <p className="mt-1.5 text-[12.5px] font-medium text-primary/90 tnum">{e.period}</p>
               </motion.li>
             ))}
           </ol>
 
-          <motion.div variants={item} className="mt-auto pt-8">
+          <motion.div variants={item} className="mt-auto pt-8 hidden sm:block">
             <div className="rounded-xl border border-border/70 bg-surface-2/40 p-4">
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground/60">
+              <p className="label text-muted-faint">
                 Currently
               </p>
               <p className="mt-2 text-[13px] text-foreground/85 leading-relaxed">
@@ -116,12 +103,14 @@ export const About = () => (
         </motion.div>
       </div>
 
+      <Activity />
+
       {/* Principles — 3-up, equal weight, no CTA. This block informs; it
           doesn't ask for anything. */}
       <motion.div
         {...reveal}
         variants={stagger()}
-        className="mt-5 lg:mt-6 grid sm:grid-cols-3 gap-5 lg:gap-6"
+        className="mt-5 lg:mt-6 grid sm:grid-cols-3 gap-3 sm:gap-5 lg:gap-6"
       >
         {PRINCIPLES.map(({ Icon, title, body }) => (
           <motion.div
@@ -129,13 +118,13 @@ export const About = () => (
             variants={item}
             whileHover={{ y: -4 }}
             transition={spring}
-            className="panel panel-lit p-6 group"
+            className="panel panel-lit p-4 sm:p-6 group flex items-center gap-4 sm:block"
           >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.07] text-primary transition-all duration-500 ease-out group-hover:bg-primary/[0.12] group-hover:scale-105">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.07] text-primary transition-all duration-500 ease-out group-hover:bg-primary/[0.12] group-hover:scale-105">
               <Icon size={17} />
             </span>
-            <h3 className="mt-5 text-[15px] font-bold leading-snug">{title}</h3>
-            <p className="mt-2.5 text-[13.5px] text-muted-foreground leading-relaxed">{body}</p>
+            <h3 className="sm:mt-5 text-[15px] font-bold leading-snug">{title}</h3>
+            <p className="mt-2.5 hidden sm:block text-[13.5px] text-muted-foreground leading-relaxed">{body}</p>
           </motion.div>
         ))}
       </motion.div>

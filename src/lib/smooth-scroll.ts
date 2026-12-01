@@ -41,18 +41,20 @@ export const setScrollLocked = (locked: boolean) => {
 
 const navOffset = () => (document.querySelector("header")?.offsetHeight ?? 64) + 12;
 
-export const scrollToId = (id: string) => {
+/* `immediate` jumps without animating — used under the welcome screen's
+   exit curtain so the page is already in place when it's revealed. */
+export const scrollToId = (id: string, opts: { immediate?: boolean } = {}) => {
   const el = document.getElementById(id);
   if (!el) return;
   if (lenis) {
     /* section[id] already carries scroll-margin-top for the nav, and
        Lenis honours it — adding our own offset doubled the gap. */
-    lenis.scrollTo(id === "home" ? 0 : el, { duration: 1.4 });
+    lenis.scrollTo(id === "home" ? 0 : el, opts.immediate ? { immediate: true, force: true } : { duration: 1.4 });
     return;
   }
   window.scrollTo({
     top: id === "home" ? 0 : el.getBoundingClientRect().top + window.scrollY - navOffset(),
-    behavior: "smooth",
+    behavior: opts.immediate ? "auto" : "smooth",
   });
 };
 

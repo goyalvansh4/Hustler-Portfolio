@@ -8,10 +8,10 @@ import { scrollToId } from "@/lib/smooth-scroll";
 import { HeroField } from "./hero-field/HeroField";
 
 const ROLES = [
-  "multi-tenant commerce platforms",
-  "storefront theme systems",
+  "e-commerce products",
+  "design systems that scale",
   "NestJS + GraphQL services",
-  "event-driven microservices",
+  "tools developers use daily",
 ];
 
 const TICKER = [
@@ -219,7 +219,7 @@ export const Hero = () => {
               className="mt-5 t-1 sm:t-2 font-semibold leading-snug min-h-[2.4em]"
             >
               <span className="text-foreground">Full stack engineer</span>
-              <span className="text-muted-foreground/60"> building</span>
+              <span className="text-muted-faint"> building</span>
               <br />
               <Typewriter />
             </motion.p>
@@ -229,21 +229,19 @@ export const Hero = () => {
               transition={{ duration: 0.65, ease: EASE }}
               className="mt-7 text-[15px] sm:text-base text-muted-foreground leading-[1.7] max-w-[34rem]"
             >
-              I build features end to end — from the interface a customer touches down to the
-              services and schema behind it. Currently on a no-code commerce builder; on the side
-              I run{" "}
+              Engineer at Digital Umbrella and a founding member of{" "}
               <a
                 href="https://stage.godevelopers.space/about"
                 target="_blank"
                 rel="noreferrer"
                 className="text-primary font-medium underline decoration-primary/30 underline-offset-4 hover:decoration-primary transition-colors"
               >
-                Hustlers
-              </a>{" "}
-              — a dozen live services and a team that ships daily.
+                GoDevelopers
+              </a>
+              . I own features from the UI down to the database.
             </motion.p>
 
-            {/* Actions — exactly one primary. Résumé is a quiet third tier. */}
+            {/* Actions — exactly one primary. Resume is a quiet third tier. */}
             <motion.div
               variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } }}
               transition={{ duration: 0.65, ease: EASE }}
@@ -268,7 +266,7 @@ export const Hero = () => {
                 rel="noreferrer"
                 className="btn btn-ghost btn-lg"
               >
-                Résumé
+                Resume
                 <ArrowUpRight size={14} className="arrow" />
               </a>
             </motion.div>
@@ -277,7 +275,7 @@ export const Hero = () => {
             <motion.div
               variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } }}
               transition={{ duration: 0.6, ease: EASE }}
-              className="mt-9 flex items-center gap-1"
+              className="mt-8 -ml-3 flex items-center gap-0"
             >
               {[
                 { href: profile.socials.github, Icon: Github, label: "GitHub" },
@@ -290,12 +288,12 @@ export const Hero = () => {
                   target={href.startsWith("http") ? "_blank" : undefined}
                   rel="noreferrer"
                   aria-label={label}
-                  className="p-2.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-surface-2/70 transition-colors duration-200"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:text-primary hover:bg-surface-2/70 transition-colors duration-200"
                 >
                   <Icon size={17} />
                 </a>
               ))}
-              <span className="ml-3 pl-4 border-l border-border font-mono text-[11px] text-muted-foreground/60">
+              <span className="ml-2 min-w-0 truncate pl-4 border-l border-border text-[12.5px] text-muted-faint tnum">
                 Roorkee, India · <LocalTimeInline />
               </span>
             </motion.div>
@@ -310,10 +308,12 @@ export const Hero = () => {
             className="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-y-7 gap-x-4 max-w-3xl border-t border-border/70 pt-8"
           >
             {stats.map((s) => (
-              <div key={s.label} className="sm:border-l sm:border-border/70 sm:pl-5 first:sm:border-l-0 first:sm:pl-0">
-                <dd className="font-mono t-2 font-bold text-gradient tnum leading-none">{s.value}</dd>
-                <dt className="mt-2 text-[13px] font-medium text-foreground">{s.label}</dt>
-                <p className="mt-0.5 text-[11px] text-muted-foreground/60 leading-snug">{s.sub}</p>
+              /* dt first in the DOM (valid <dl>, reads "Years shipping: 2+"),
+                 number first on screen via order. */
+              <div key={s.label} className="flex flex-col sm:border-l sm:border-border/70 sm:pl-5 first:sm:border-l-0 first:sm:pl-0">
+                <dt className="order-2 mt-2 text-[13px] font-medium text-foreground">{s.label}</dt>
+                <dd className="order-1 font-mono t-2 font-bold text-gradient tnum leading-none">{s.value}</dd>
+                <dd className="order-3 mt-0.5 hidden sm:block text-[11.5px] text-muted-faint leading-snug">{s.sub}</dd>
               </div>
             ))}
           </motion.dl>
@@ -327,7 +327,7 @@ export const Hero = () => {
             {[...TICKER, ...TICKER].map((t, i) => (
               <span
                 key={`${t}-${i}`}
-                className="flex items-center gap-8 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground/45 whitespace-nowrap"
+                className="flex items-center gap-8 label text-muted-faint whitespace-nowrap"
               >
                 {t}
                 <span className="h-1 w-1 rounded-full bg-primary/30" />
@@ -343,16 +343,16 @@ export const Hero = () => {
         animate={{ opacity: 1 }}
         transition={{ delay: 1.4 }}
         onClick={() => scrollToId("about")}
-        className="relative z-10 mx-auto mt-6 mb-8 flex flex-col items-center gap-2 group"
+        className="relative z-10 mx-auto mt-5 mb-7 flex min-h-[44px] flex-col items-center justify-center gap-2 px-4 group"
         aria-label="Scroll to about"
       >
-        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground/40 group-hover:text-muted-foreground transition-colors">
+        <span className="label text-muted-faint group-hover:text-muted-foreground transition-colors">
           Scroll
         </span>
         <motion.span
           animate={reduce ? {} : { y: [0, 5, 0] }}
           transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-          className="text-primary/50 group-hover:text-primary transition-colors"
+          className="text-primary/90 group-hover:text-primary transition-colors"
         >
           <ArrowDown size={14} />
         </motion.span>
