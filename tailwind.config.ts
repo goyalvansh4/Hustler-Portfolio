@@ -1,6 +1,9 @@
 import type { Config } from "tailwindcss";
 
 export default {
+  /* hover: utilities only apply on devices that can hover — a tap on a
+     phone no longer leaves a card stuck in its lifted state. */
+  future: { hoverOnlyWhenSupported: true },
   darkMode: ["class"],
   content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   prefix: "",
@@ -34,7 +37,11 @@ export default {
         'lg-1': 'var(--shadow-lg)',
         'xl-1': 'var(--shadow-xl)',
       },
+      /* Every bare `transition-*` utility uses the site's own curve and a
+         200ms base, so hovers across the page feel like one system. */
+      transitionDuration: { DEFAULT: '200ms' },
       transitionTimingFunction: {
+        DEFAULT: 'var(--ease-out)',
         'out-expo': 'var(--ease-out)',
         'in-out-quart': 'var(--ease-in-out)',
         'spring': 'var(--ease-spring)',
@@ -69,6 +76,7 @@ export default {
         muted: {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",
+          faint: "hsl(var(--faint-foreground))",
         },
         accent: {
           DEFAULT: "hsl(var(--accent))",

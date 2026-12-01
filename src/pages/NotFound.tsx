@@ -19,9 +19,9 @@ const FLOATING_ICONS = [
 
 const TERMINAL_LINES = [
   { text: "$ ./explore-portfolio --user=guest", delay: 0.2,  color: "text-muted-foreground" },
-  { text: "> Loading curiosity module...",      delay: 0.7,  color: "text-primary/70"       },
-  { text: "> Error: --skip flag detected",      delay: 1.2,  color: "text-red-400/80"       },
-  { text: "> Fatal: curiosity.exe not found",   delay: 1.7,  color: "text-red-400/80"       },
+  { text: "> GET " + (typeof window !== "undefined" ? window.location.pathname : "/"), delay: 0.7, color: "text-primary/90" },
+  { text: "> Resolving route...",               delay: 1.2,  color: "text-muted-foreground" },
+  { text: "> Error: no page at this address",   delay: 1.7,  color: "text-red-400"          },
   { text: "> Exit code: 404",                   delay: 2.2,  color: "text-muted-foreground" },
 ];
 
@@ -30,9 +30,11 @@ export default function NotFound() {
   const [visible, setVisible] = useState<number[]>([]);
 
   useEffect(() => {
-    TERMINAL_LINES.forEach((_, i) => {
-      setTimeout(() => setVisible((p) => [...p, i]), _.delay * 1000);
-    });
+    document.title = "404 — Vansh Gupta";
+    const timers = TERMINAL_LINES.map((line, i) =>
+      setTimeout(() => setVisible((p) => (p.includes(i) ? p : [...p, i])), line.delay * 1000)
+    );
+    return () => timers.forEach(clearTimeout);
   }, []);
 
   return (
@@ -84,8 +86,8 @@ export default function NotFound() {
             <span className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
             <span className="w-2.5 h-2.5 rounded-full bg-yellow-400/70" />
             <span className="w-2.5 h-2.5 rounded-full bg-primary/70" />
-            <Terminal size={10} className="ml-auto text-muted-foreground/40" />
-            <span className="text-[10px] font-mono text-muted-foreground/40">bash — 80×24</span>
+            <Terminal size={10} className="ml-auto text-muted-faint" aria-hidden />
+            <span className="text-[11px] font-mono text-muted-faint">bash — 80×24</span>
           </div>
 
           {/* Terminal output */}
@@ -129,13 +131,12 @@ export default function NotFound() {
           transition={{ delay: 0.55, duration: 0.5 }}
           className="space-y-2"
         >
-          <h2 className="text-xl font-bold text-foreground">
-            Nothing compiled here 
-          </h2>
+          <h1 className="text-xl font-bold text-foreground">
+            Nothing compiled here
+          </h1>
           <p className="text-muted-foreground text-sm leading-relaxed max-w-[300px] mx-auto">
-            You skipped the fun part. Turns out we have{" "}
-            <span className="text-primary font-mono">null</span> for the curious-less.
-            The good stuff's back on the other side.
+            This page returned <span className="text-primary font-mono">null</span>. The link
+            may be old or mistyped — everything worth seeing is one click back.
           </p>
         </motion.div>
 
@@ -147,25 +148,25 @@ export default function NotFound() {
           className="flex flex-col sm:flex-row gap-3 w-full"
         >
           <button
-            onClick={() => { sessionStorage.removeItem("dev-zone-visited"); navigate("/"); }}
+            onClick={() => navigate("/", { replace: true })}
             className="flex-1 inline-flex items-center justify-center gap-2 py-3.5 rounded-full bg-gradient-primary text-primary-foreground font-semibold shadow-glow-primary hover:scale-[1.03] active:scale-[0.98] transition-transform text-sm"
           >
             <ArrowLeft size={15} />
-            Go back &amp; explore
+            Back to the portfolio
           </button>
-          <button
-            onClick={() => navigate("/")}
-            className="flex-1 py-3.5 rounded-full border border-border/60 text-muted-foreground hover:border-primary/30 hover:text-foreground transition-colors text-sm font-medium"
+          <a
+            href="mailto:vanshgupta7668@gmail.com?subject=Broken%20link%20on%20your%20portfolio"
+            className="flex-1 inline-flex items-center justify-center py-3.5 rounded-full border border-border-strong text-muted-foreground hover:border-primary/40 hover:text-foreground transition-colors text-sm font-medium"
           >
-            Just take me home
-          </button>
+            Report broken link
+          </a>
         </motion.div>
 
         <motion.p
           initial={{ opacity: 0 }}
-          animate={{ opacity: 0.3 }}
+          animate={{ opacity: 1 }}
           transition={{ delay: 1.2 }}
-          className="text-[11px] font-mono text-muted-foreground"
+          className="text-[11px] font-mono text-muted-faint"
         >
           — vansh.dev / 404 —
         </motion.p>

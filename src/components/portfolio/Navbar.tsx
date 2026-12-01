@@ -1,12 +1,28 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { profile, chapters } from "@/data/profile";
 import { scrollToId as scrollTo, setScrollLocked } from "@/lib/smooth-scroll";
+import { useBackToClose } from "@/hooks/use-back-to-close";
+import { useVisitorRole, type VisitorRole } from "@/lib/visitor";
+
+/* The welcome screen's answer decides which action leads. A recruiter
+   wants the resume, a client wants a call, a developer wants code. */
+type Cta = { label: string; href?: string; to?: string };
+const CTAS: Record<VisitorRole | "default", { ghost: Cta; primary: Cta }> = {
+  recruiter: { ghost: { label: "Book a call", href: profile.callUrl }, primary: { label: "Resume", href: profile.resumeUrl } },
+  client:    { ghost: { label: "Resume", href: profile.resumeUrl }, primary: { label: "Book a call", href: profile.callUrl } },
+  developer: { ghost: { label: "Resume", href: profile.resumeUrl }, primary: { label: "GitHub", href: profile.socials.github } },
+  explorer:  { ghost: { label: "Resume", href: profile.resumeUrl }, primary: { label: "Hire me", to: "contact" } },
+  default:   { ghost: { label: "Resume", href: profile.resumeUrl }, primary: { label: "Hire me", to: "contact" } },
+};
 
 export const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const role = useVisitorRole();
+  const ctas = CTAS[role ?? "default"];
+  useBackToClose(open, () => setOpen(false));
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("home");
 
@@ -40,11 +56,47 @@ export const Navbar = () => {
     return () => obs.disconnect();
   }, []);
 
-  /* Lock scroll behind the mobile sheet */
+  /* Where to go once the mobile sheet has closed. A stopped Lenis
+     silently ignores scrollTo(), so navigating *while* the sheet still
+     holds the scroll lock did nothing — the old bug. We queue the target,
+     close, unlock, and only then scroll. */
+  const pendingTarget = useRef<string | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  const go = (id: string) => {
+    if (!open) return scrollTo(id);
+    pendingTarget.current = id;
+    setOpen(false);
+  };
+
+  /* Lock scroll behind the mobile sheet; flush the queued jump on close. */
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     setScrollLocked(open);
+    if (!open && pendingTarget.current) {
+      const id = pendingTarget.current;
+      pendingTarget.current = null;
+      requestAnimationFrame(() => scrollTo(id));
+    }
     return () => { document.body.style.overflow = ""; setScrollLocked(false); };
+  }, [open]);
+
+  /* Esc closes the sheet and hands focus back to the trigger; growing
+     past the md breakpoint closes it too (the sheet is md:hidden, so it
+     would otherwise stay open invisibly and keep the page locked). */
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setOpen(false); triggerRef.current?.focus(); }
+    };
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onMq = () => mq.matches && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    mq.addEventListener("change", onMq);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      mq.removeEventListener("change", onMq);
+    };
   }, [open]);
 
   const activeChapter = chapters.find((c) => c.id === active) ?? chapters[0];
@@ -63,16 +115,16 @@ export const Navbar = () => {
           {/* Wordmark + current chapter. The chapter readout is the
               journey cue — you always know which chapter you're in. */}
           <button
-            onClick={() => scrollTo("home")}
-            className="flex items-center gap-3 shrink-0 group"
+            onClick={() => go("home")}
+            className="flex items-center gap-3 shrink-0 group min-h-[44px]"
             aria-label="Back to top"
           >
             <span className="font-mono text-sm font-semibold tracking-tight">
               <span className="text-gradient">vansh</span>
-              <span className="text-muted-foreground/50">.dev</span>
+              <span className="text-muted-faint">.dev</span>
             </span>
             <span className="hidden lg:flex items-center gap-2 pl-3 border-l border-border">
-              <span className="font-mono text-[11px] text-primary/70 tnum">{activeChapter.no}</span>
+              <span className="font-mono text-[11px] text-primary/90 tnum">{activeChapter.no}</span>
               <AnimatePresence mode="wait">
                 <motion.span
                   key={activeChapter.kicker}
@@ -80,7 +132,7 @@ export const Navbar = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.2 }}
-                  className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground"
+                  className="label text-muted-foreground"
                 >
                   {activeChapter.kicker}
                 </motion.span>
@@ -117,23 +169,15 @@ export const Navbar = () => {
 
           {/* Desktop actions — one primary, one secondary. Nothing more. */}
           <div className="hidden md:flex items-center gap-2 shrink-0">
-            <a
-              href={profile.resumeUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-ghost btn-sm"
-            >
-              Résumé
-              <ArrowUpRight size={13} className="arrow" />
-            </a>
-            <button onClick={() => scrollTo("contact")} className="btn btn-primary btn-sm">
-              Hire me
-            </button>
+            <CtaLink cta={ctas.ghost} className="btn btn-ghost btn-sm" onNavigate={go} />
+            <CtaLink cta={ctas.primary} className="btn btn-primary btn-sm" onNavigate={go} />
           </div>
 
           {/* Mobile trigger */}
           <button
-            className="md:hidden -mr-2 p-2.5 text-foreground"
+            ref={triggerRef}
+            aria-controls="mobile-menu"
+            className="md:hidden -mr-2.5 grid h-11 w-11 place-items-center rounded-full text-foreground transition-colors hover:bg-surface-2/70"
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
@@ -177,7 +221,8 @@ export const Navbar = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed top-[4.5rem] inset-x-4 z-50 md:hidden panel panel-lit rounded-2xl overflow-hidden shadow-xl-1"
+              id="mobile-menu"
+              className="fixed top-[4.5rem] inset-x-4 z-50 md:hidden panel panel-lit overflow-hidden shadow-xl-1 max-h-[calc(100dvh-6rem)] overflow-y-auto"
             >
               {/* Numbered list — reinforces the chapter journey */}
               <nav className="p-2">
@@ -189,7 +234,7 @@ export const Navbar = () => {
                       initial={{ opacity: 0, x: -10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.04 + i * 0.035, duration: 0.28 }}
-                      onClick={() => { scrollTo(c.id); setOpen(false); }}
+                      onClick={() => go(c.id)}
                       className={cn(
                         "w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-left transition-colors duration-200",
                         isActive ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-surface-2/70"
@@ -198,7 +243,7 @@ export const Navbar = () => {
                       <span
                         className={cn(
                           "font-mono text-[11px] tnum w-5",
-                          isActive ? "text-primary" : "text-muted-foreground/40"
+                          isActive ? "text-primary" : "text-muted-faint"
                         )}
                       >
                         {c.no}
@@ -215,23 +260,9 @@ export const Navbar = () => {
                 })}
               </nav>
 
-              <div className="p-3 pt-1 border-t border-border/60 grid grid-cols-2 gap-2.5">
-                <a
-                  href={profile.resumeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => setOpen(false)}
-                  className="btn btn-secondary btn-sm"
-                >
-                  Résumé
-                  <ArrowUpRight size={13} />
-                </a>
-                <button
-                  onClick={() => { scrollTo("contact"); setOpen(false); }}
-                  className="btn btn-primary btn-sm"
-                >
-                  Hire me
-                </button>
+              <div className="p-3 border-t border-border/60 grid grid-cols-2 gap-2.5">
+                <CtaLink cta={ctas.ghost} className="btn btn-secondary btn-sm" onNavigate={go} onExternal={() => setOpen(false)} />
+                <CtaLink cta={ctas.primary} className="btn btn-primary btn-sm" onNavigate={go} onExternal={() => setOpen(false)} />
               </div>
             </motion.div>
           </>
@@ -240,3 +271,25 @@ export const Navbar = () => {
     </>
   );
 };
+
+const CtaLink = ({
+  cta,
+  className,
+  onNavigate,
+  onExternal,
+}: {
+  cta: Cta;
+  className: string;
+  onNavigate: (id: string) => void;
+  onExternal?: () => void;
+}) =>
+  cta.href ? (
+    <a href={cta.href} target="_blank" rel="noreferrer" onClick={onExternal} className={className}>
+      {cta.label}
+      <ArrowUpRight size={13} className="arrow" />
+    </a>
+  ) : (
+    <button onClick={() => onNavigate(cta.to!)} className={className}>
+      {cta.label}
+    </button>
+  );

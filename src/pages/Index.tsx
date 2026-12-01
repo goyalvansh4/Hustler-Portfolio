@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
-import { startSmoothScroll, setScrollLocked } from "@/lib/smooth-scroll";
+import { startSmoothScroll, setScrollLocked, scrollToId } from "@/lib/smooth-scroll";
+import { ROLE_TARGET, setVisitorRole, type VisitorRole } from "@/lib/visitor";
 import { startSpotlight } from "@/lib/spotlight";
 import { Navbar }      from "@/components/portfolio/Navbar";
 import { Hero }        from "@/components/portfolio/Hero";
@@ -14,9 +15,16 @@ import { Chatbot }     from "@/components/portfolio/Chatbot";
 import { WelcomeGate } from "@/components/portfolio/WelcomeGate";
 
 const Index = () => {
-  const [gateVisible, setGateVisible] = useState(
-    () => sessionStorage.getItem("dev-zone-visited") !== "true"
-  );
+  /* "Who's visiting?" shows on every full page load. `?nointro` (or
+     sessionStorage "intro-off") turns it off for tests and screenshots. */
+  const [gateVisible, setGateVisible] = useState(() => {
+    try {
+      return !new URLSearchParams(window.location.search).has("nointro") &&
+        sessionStorage.getItem("intro-off") !== "1";
+    } catch {
+      return true;
+    }
+  });
 
   useEffect(() => {
     document.title = "Vansh Gupta — Full Stack Engineer";
@@ -37,10 +45,23 @@ const Index = () => {
 
   useEffect(() => startSmoothScroll(), []);
   useEffect(() => startSpotlight(), []);
-  useEffect(() => setScrollLocked(gateVisible), [gateVisible]);
+  /* Unlock first, then jump: a stopped Lenis ignores scrollTo. The jump
+     happens under the exit curtain, so the reveal lands on the section. */
+  const pendingTarget = useRef<string | null>(null);
+  useEffect(() => {
+    setScrollLocked(gateVisible);
+    if (!gateVisible && pendingTarget.current) {
+      const id = pendingTarget.current;
+      pendingTarget.current = null;
+      requestAnimationFrame(() => scrollToId(id, { immediate: true }));
+    }
+  }, [gateVisible]);
 
-  const handleGateComplete = () => {
-    sessionStorage.setItem("dev-zone-visited", "true");
+  const handleGateComplete = (role: VisitorRole) => {
+    setVisitorRole(role);
+    /* Always set — "Just looking" must land on top even if the browser
+       restored an old scroll position on reload. */
+    pendingTarget.current = ROLE_TARGET[role];
     setGateVisible(false);
   };
 

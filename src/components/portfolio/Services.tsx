@@ -22,11 +22,10 @@ export const Services = () => (
         no="06"
         kicker="Services"
         title="What I can build for you"
-        lead="Freelance projects, owned end to end. No handoffs between frontend and backend."
       />
 
       {/* 2-up on phones, 4-up on desktop — short cards, one line each */}
-      <motion.div {...reveal} variants={stagger(0.07)} className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <motion.div {...reveal} variants={stagger(0.07)} className="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {services.map((s) => {
           const Icon = ICONS[s.id as keyof typeof ICONS];
           return (
@@ -41,7 +40,7 @@ export const Services = () => (
                 <Icon />
               </span>
               <h3 className="mt-4 text-[14px] sm:text-[15px] font-bold leading-snug">{s.title}</h3>
-              <p className="mt-1.5 text-[12.5px] sm:text-[13px] text-muted-foreground leading-relaxed">{s.body}</p>
+              <p className="mt-1.5 hidden sm:block text-[13px] text-muted-foreground leading-relaxed">{s.body}</p>
             </motion.article>
           );
         })}
@@ -52,15 +51,15 @@ export const Services = () => (
       <motion.ol
         {...reveal}
         variants={stagger(0.06)}
-        className="mt-6 flex flex-wrap items-center gap-x-1.5 gap-y-2 font-mono text-[11px] text-muted-foreground"
+        className="mt-6 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[12.5px] text-muted-foreground"
       >
         {processSteps.map((step, i) => (
           <motion.li key={step} variants={fadeUp} className="flex items-center gap-1.5">
-            <span className="chip">
-              <span className="text-primary/70 tnum">{String(i + 1).padStart(2, "0")}</span>
+            <span className="chip font-sans text-[12.5px]">
+              <span className="text-primary/90 tnum">{String(i + 1).padStart(2, "0")}</span>
               {step}
             </span>
-            {i < processSteps.length - 1 && <ChevronRight size={12} className="text-muted-foreground/40" />}
+            {i < processSteps.length - 1 && <ChevronRight size={12} className="text-muted-faint" />}
           </motion.li>
         ))}
       </motion.ol>
