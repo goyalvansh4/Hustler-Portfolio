@@ -231,7 +231,7 @@ export const Hero = () => {
             >
               Engineer at Digital Umbrella and a founding member of{" "}
               <a
-                href="https://stage.godevelopers.space/about"
+                href="https://godevelopers.space"
                 target="_blank"
                 rel="noreferrer"
                 className="text-primary font-medium underline decoration-primary/30 underline-offset-4 hover:decoration-primary transition-colors"
