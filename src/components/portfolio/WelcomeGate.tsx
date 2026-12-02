@@ -1,29 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Briefcase, Code2, Compass, Rocket, type LucideIcon } from "lucide-react";
-import { MascotScene } from "./Mascot";
-import type { Mood } from "@/lib/mascot";
 import { getVisitorRole, type VisitorRole } from "@/lib/visitor";
 import { cn } from "@/lib/utils";
 
 /* "Who's visiting?" — the welcome screen as a shortcut, not a wait.
-   One tap takes each kind of visitor straight to what they came for,
-   and the mascot reacts to whatever you point at. */
+   One tap takes each kind of visitor straight to what they came for;
+   the greeting line answers whatever you point at. */
 
 type Choice = {
   role: VisitorRole;
   title: string;
   sub: string;
   Icon: LucideIcon;
-  mood: Mood;
   line: string;
 };
 
 const CHOICES: Choice[] = [
-  { role: "recruiter", title: "Recruiter", sub: "Experience & resume", Icon: Briefcase, mood: "idle", line: "Straight to the experience. I like you already." },
-  { role: "client", title: "Client", sub: "What I build + a call", Icon: Rocket, mood: "oops", line: "Pull up a chair — tell me about your project." },
-  { role: "developer", title: "Developer", sub: "Projects & GitHub", Icon: Code2, mood: "thinking", line: "Code first. Respect." },
-  { role: "explorer", title: "Just looking", sub: "The full tour", Icon: Compass, mood: "happy", line: "Grab a board, let's roll." },
+  { role: "recruiter", title: "Recruiter", sub: "Experience & resume", Icon: Briefcase, line: "Straight to the experience. I like you already." },
+  { role: "client", title: "Client", sub: "What I build + a call", Icon: Rocket, line: "Pull up a chair — tell me about your project." },
+  { role: "developer", title: "Developer", sub: "Projects & GitHub", Icon: Code2, line: "Code first. Respect." },
+  { role: "explorer", title: "Just looking", sub: "The full tour", Icon: Compass, line: "Grab a board, let's roll." },
 ];
 
 const GREETING = "Hey, I'm Vansh 👋";
@@ -83,46 +80,31 @@ export const WelcomeGate = ({ onEnter }: { onEnter: (role: VisitorRole) => void 
       </p>
 
       <div className="relative mx-auto flex min-h-full w-full max-w-4xl flex-col items-center justify-center px-5 pb-8 pt-16 sm:py-16 [@media(max-height:640px)]:pt-12 [@media(max-height:640px)]:pb-5">
-        {/* Mascot + speech bubble. The scene and the line both change with
-            the card under your pointer — he's listening. */}
-        <div className="flex items-end gap-3">
-          <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ type: "spring", stiffness: 260, damping: 18 }}
-          >
-            <motion.div
-              animate={reduce ? {} : { y: [0, -4, 0] }}
-              transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+        {/* Greeting chip — the line answers the card under your pointer. */}
+        <motion.div
+          initial={{ opacity: 0, y: 10, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.5, ease: EASE }}
+          className="inline-flex min-h-[40px] max-w-full items-center gap-2.5 rounded-full border border-border-strong bg-surface-1/80 px-4 py-2 backdrop-blur"
+          aria-live="polite"
+        >
+          <span className="relative flex h-2 w-2 shrink-0">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+          </span>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={active?.line ?? GREETING}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18 }}
+              className="text-[14px] font-medium leading-snug text-foreground"
             >
-              <MascotScene
-                mood={active?.mood ?? "idle"}
-                className="h-20 w-20 sm:h-32 sm:w-32 [@media(max-height:640px)]:h-16 [@media(max-height:640px)]:w-16 rounded-2xl ring-1 ring-border-strong shadow-lg-1"
-              />
-            </motion.div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.25, duration: 0.4, ease: EASE }}
-            className="relative mb-5 min-h-[44px] max-w-[13.5rem] sm:max-w-[16rem] rounded-2xl rounded-bl-md border border-border-strong bg-surface-1/90 px-4 py-2.5 backdrop-blur"
-            aria-live="polite"
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.p
-                key={active?.line ?? GREETING}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18 }}
-                className="text-[14px] font-medium leading-snug text-foreground"
-              >
-                {active?.line ?? GREETING}
-              </motion.p>
-            </AnimatePresence>
-          </motion.div>
-        </div>
+              {active?.line ?? GREETING}
+            </motion.span>
+          </AnimatePresence>
+        </motion.div>
 
         <motion.h1
           id="gate-title"
