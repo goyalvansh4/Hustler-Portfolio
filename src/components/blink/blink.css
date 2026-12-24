@@ -1,0 +1,53 @@
+/* One sheet of pictures per palette (--him, scripts/mascot/frames.mjs), 5 x 4 cells:
+   standing, then the first four stages
+   eyes shut, cheering twice, jumping, oops
+   digging twice, asleep twice
+   on his board twice, waving twice
+   They are what you see until the 3D version is there, or when it can't be. */
+.blink { --x: 0; --y: 0; display: block; position: relative; width: 100%; aspect-ratio: 1; transform-origin: 50% 95.5%; animation: blink-breathe 3.4s ease-in-out infinite; }
+.blink i { position: absolute; inset: 0; background: var(--him) calc(var(--x) * 25%) calc(var(--y) * 100% / 3) / 500% 400% no-repeat; }
+.blink[data-stage="1"] { --x: 1; }
+.blink[data-stage="2"] { --x: 2; }
+.blink[data-stage="3"] { --x: 3; }
+.blink[data-stage="4"] { --x: 4; }
+.blink[data-stage="5"][data-mood="idle"] i { animation: blink-lids 4.6s step-end infinite; }
+@keyframes blink-lids { 96.5% { background-position: 0 33.333%; } }
+
+/* ---------- Moods: two pictures in turn ---------- */
+.blink[data-stage="5"]:not([data-mood="idle"]) i, .is-hopping .blink[data-stage="5"] i { background-position: var(--a); animation: blink-two var(--pace, 0.4s) step-end infinite; }
+.blink[data-mood="happy"] { --a: 25% 33.333%; --b: 50% 33.333%; --pace: 0.36s; }
+.blink[data-mood="oops"] { --a: 100% 33.333%; --b: 100% 33.333%; }
+.blink[data-mood="dig"] { --a: 0% 66.667%; --b: 25% 66.667%; --pace: 0.2s; }
+.blink[data-mood="sleep"] { --a: 50% 66.667%; --b: 75% 66.667%; --pace: 2.6s; }
+.blink[data-mood="dash"] { --a: 0% 100%; --b: 25% 100%; --pace: 0.7s; }
+.blink[data-mood="hello"] { --a: 50% 100%; --b: 75% 100%; --pace: 0.44s; }
+.is-hopping .blink { --a: 75% 33.333%; --b: 75% 33.333%; animation: none; }
+@keyframes blink-two { 50% { background-position: var(--b); } }
+@keyframes blink-breathe { 50% { transform: scale(0.994, 1.012); } }
+
+/* Avatars: his face, filling a round frame. */
+.blink--portrait { overflow: hidden; }
+.blink--portrait i { inset: -16% -65% -114%; }
+
+/* ---------- Alive ----------
+   live.ts puts a canvas in here, a little larger than the box, so that raised
+   arms have room. From then on every movement is his own. */
+.blink canvas { position: absolute; inset: -16%; width: 132%; height: 132%; max-width: none; }
+.blink--portrait canvas { inset: 0; width: 100%; height: 100%; }
+.blink:not([data-live]) canvas, .blink[data-live] i { visibility: hidden; }
+.blink[data-live], .blink[data-live] i { animation: none; }
+
+/* Off screen, or hidden behind the intro. */
+.blink[data-paused], .blink[data-paused] i, [inert] .blink, [inert] .blink i { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .blink, .blink i { animation: none !important; } }
+
+/* ---------- Moving him around ----------
+   Set --blink for his size. His feet (50%, 95.5% of the drawing) sit exactly on
+   the point he is placed at. Until the script places him, each scene parks him
+   with left and top on :not([data-placed]), so the prerendered page is right. */
+.hopper { position: absolute; inset: 0; pointer-events: none; }
+.hopper__x { position: absolute; left: 0; top: 0; will-change: transform; }
+.hopper__y { will-change: transform; }
+.hopper__face { width: var(--blink); margin: calc(var(--blink) * -0.955) 0 0 calc(var(--blink) * -0.5); transform-origin: 50% 95.5%; transition: transform 0.16s linear; }
+.hopper[data-facing="left"]:not([data-live]) .hopper__face { transform: scaleX(-1); }
+.hopper__squash { transform-origin: 50% 95.5%; }

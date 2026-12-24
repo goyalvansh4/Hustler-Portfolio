@@ -1,64 +1,51 @@
-import Lenis from "lenis";
+import type Lenis from "lenis";
+import { prefersReducedMotion } from "./motion";
 
-/* Single Lenis instance for the page. Inertia scrolling is the biggest
-   "feel" upgrade on desktop; touch devices keep native scrolling, which
-   is already smooth and what people expect there. */
+/* Inertia scrolling for mouse users only. Phones already scroll better than any
+   script can, so they never download it. */
 let lenis: Lenis | null = null;
 
 export const startSmoothScroll = () => {
-  if (lenis || typeof window === "undefined") return () => {};
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
+  if (prefersReducedMotion() || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return () => {};
+  let stopped = false;
 
-  lenis = new Lenis({
-    duration: 1.15,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    smoothWheel: true,
-    /* Chat log, menus etc. keep their own wheel scrolling */
-    allowNestedScroll: true,
+  import("lenis").then(({ default: LenisClass }) => {
+    if (stopped) return;
+    lenis = new LenisClass({ lerp: 0.12, allowNestedScroll: true, autoRaf: true });
   });
 
-  let raf = 0;
-  const loop = (time: number) => {
-    lenis?.raf(time);
-    raf = requestAnimationFrame(loop);
-  };
-  raf = requestAnimationFrame(loop);
-
   return () => {
-    cancelAnimationFrame(raf);
+    stopped = true;
     lenis?.destroy();
     lenis = null;
   };
 };
 
-/* Body overflow locks (mobile menu, welcome gate) don't stop Lenis —
-   it has to be told. */
-export const setScrollLocked = (locked: boolean) => {
-  if (!lenis) return;
-  if (locked) lenis.stop();
-  else lenis.start();
-};
+/** Lenis ignores `overflow: hidden`, so overlays have to tell it. */
+export const setScrollLocked = (locked: boolean) => (locked ? lenis?.stop() : lenis?.start());
 
-const navOffset = () => (document.querySelector("header")?.offsetHeight ?? 64) + 12;
-
-/* `immediate` jumps without animating — used under the welcome screen's
-   exit curtain so the page is already in place when it's revealed. */
-export const scrollToId = (id: string, opts: { immediate?: boolean } = {}) => {
+export const scrollToId = (id: string, { immediate = false } = {}) => {
   const el = document.getElementById(id);
   if (!el) return;
-  if (lenis) {
-    /* section[id] already carries scroll-margin-top for the nav, and
-       Lenis honours it — adding our own offset doubled the gap. */
-    lenis.scrollTo(id === "home" ? 0 : el, opts.immediate ? { immediate: true, force: true } : { duration: 1.4 });
-    return;
-  }
-  window.scrollTo({
-    top: id === "home" ? 0 : el.getBoundingClientRect().top + window.scrollY - navOffset(),
-    behavior: opts.immediate ? "auto" : "smooth",
-  });
+  const target = id === "home" ? 0 : el;
+  if (lenis) return lenis.scrollTo(target, { immediate, force: immediate, offset: 0 });
+  const behavior = immediate || prefersReducedMotion() ? "instant" : "smooth";
+  if (target === 0) window.scrollTo({ top: 0, behavior });
+  else el.scrollIntoView({ behavior, block: "start" });
 };
 
-export const scrollToTop = () => {
-  if (lenis) lenis.scrollTo(0, { duration: 1.6 });
-  else window.scrollTo({ top: 0, behavior: "smooth" });
+/** Pins `el` to its place on screen for `ms`, while the layout above it moves. */
+export const holdInPlace = (el: Element, ms: number) => {
+  const top = el.getBoundingClientRect().top;
+  const until = performance.now() + ms;
+  const hold = () => {
+    const drift = el.getBoundingClientRect().top - top;
+    if (Math.abs(drift) >= 1) {
+      const y = window.scrollY + drift;
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+      else window.scrollTo({ top: y, behavior: "instant" });
+    }
+    if (performance.now() < until) requestAnimationFrame(hold);
+  };
+  requestAnimationFrame(hold);
 };

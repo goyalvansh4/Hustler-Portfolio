@@ -1,0 +1,178 @@
+/* ---------- The gate: a staircase of answers ---------- */
+.gate, .story {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+html:has(.gate), html:has(.story:not([data-exit])) { overflow: hidden; }
+
+/* The steps are plain links. Until the script is running (or if it never
+   arrives), following one targets its section, and that alone opens the gate. */
+html:has(section:target) .gate { display: none; }
+html:has(section:target) { overflow: visible; }
+
+.gate {
+  --step-h: clamp(56px, 9.6svh, 92px);
+  --blink: clamp(92px, 20svh, 200px);
+  --from: 54%;
+  --grow: 11%;
+}
+@media (min-width: 820px) { .gate { --from: 40%; --grow: 12%; } }
+@media (max-width: 819px) { .stairs--years { --blink: clamp(84px, 15.5svh, 150px); } }
+
+.gate__head { padding: clamp(20px, 5svh, 48px) var(--gutter) 0; position: relative; z-index: 1; }
+.gate__name { font-weight: 600; color: var(--fg-2); }
+.gate__title { font-size: clamp(3rem, min(11vw, 14svh), 8.25rem); font-stretch: 112%; line-height: 0.88; margin-top: clamp(10px, 2.4svh, 24px); }
+.gate__lead { font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); color: var(--fg-2); margin-top: clamp(10px, 2svh, 20px); max-width: 30ch; line-height: 1.35; }
+.gate__lead.link { display: inline-block; min-height: 44px; }
+@media (min-width: 820px) { .gate__lead { max-width: none; } }
+
+.stairs { position: relative; margin-top: auto; }
+.stairs > div:first-child { display: flex; flex-direction: column; gap: 6px; padding-bottom: 6px; }
+.stairs--years > div:first-child { flex-direction: column-reverse; }
+.stairs__blink { z-index: 2; }
+.stairs__blink:not([data-placed]) { left: calc(var(--from) + 2 * var(--grow) - var(--step-h) * 0.72); top: calc(2 * (var(--step-h) + 6px) + 2px); }
+
+.stair {
+  position: relative;
+  width: calc(var(--from) + var(--i) * var(--grow));
+  height: var(--step-h);
+  padding: 0 calc(var(--step-h) * 0.5) 0 var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+  border-radius: 0 99px 99px 0;
+  /* Pale stone, a shade darker with every step down. */
+  --down: var(--i);
+  background: color-mix(in srgb, var(--clay) calc(var(--down) * 25%), var(--paper));
+  color: var(--ink);
+  transition: background-color 0.25s, color 0.25s;
+}
+.stairs--years .stair { --down: (3 - var(--i)); width: calc(100% - 4% - var(--i) * var(--grow)); }
+.stair__label { font-size: clamp(1.5rem, min(5.4svh, 5.6vw), 3rem); font-stretch: 92%; line-height: 1; white-space: nowrap; transform-origin: left; transition: font-stretch 0.35s var(--ease-out), transform 0.35s var(--ease-out); }
+.stair__hint { display: none; font-size: 1.125rem; line-height: 1.25; opacity: 0; transform: translateX(-10px); transition: opacity 0.25s, transform 0.35s var(--ease-out); }
+.stair:focus-visible { outline-offset: -6px; }
+@media (min-width: 820px) { .stair__hint { display: block; } }
+@media (hover: hover) {
+  .stair:hover { background: var(--strong); color: var(--paper); }
+  .stair:hover .stair__label { font-stretch: 125%; transform: translateX(6px); }
+  .stair:hover .stair__hint { opacity: 1; transform: none; }
+}
+.stair:active, .stair:focus-visible { background: var(--strong); color: var(--paper); }
+.stair:focus-visible .stair__label { font-stretch: 125%; }
+.stair:focus-visible .stair__hint { opacity: 1; transform: none; }
+
+.stair__blink { z-index: 1; position: absolute; bottom: calc(100% - 6px); right: calc(var(--step-h) * 0.35); width: calc(var(--blink) * 0.86); transition: transform 0.4s var(--ease-spring); pointer-events: none; }
+.stair:nth-child(1) .stair__blink { width: calc(var(--blink) * 0.62); }
+.stair:nth-child(2) .stair__blink { width: calc(var(--blink) * 0.7); }
+.stair:nth-child(3) .stair__blink { width: calc(var(--blink) * 0.78); }
+@media (hover: hover) { .stair:hover .stair__blink { transform: translateY(-14%); } }
+
+/* Upright phones: the question fits on one line and sits in the middle of the
+   room above the stairs, and the stairs take most of the screen. */
+@media (max-width: 819px) and (min-height: 521px) {
+  .gate { --step-h: clamp(60px, 12.4svh, 116px); }
+  .gate__head { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-block: 16px; }
+  .gate[data-view="year"] .gate__head { justify-content: flex-start; padding-top: clamp(20px, 5svh, 48px); }
+  .gate__name { font-size: 0.9375rem; }
+  .gate__title { font-size: min(11.4vw, 4rem); line-height: 1; margin-top: 12px; white-space: nowrap; }
+  .gate__lead { font-size: 1.0625rem; margin-top: 12px; max-width: 34ch; text-wrap: balance; }
+  .gate .stair__label { font-size: clamp(1.375rem, 3.1svh, 1.75rem); }
+}
+
+/* Phones held sideways: only the question and the answers fit. */
+@media (max-height: 520px) {
+  .gate { --step-h: 13svh; --blink: 24svh; }
+  .gate__name, .gate__lead:not(.link) { display: none; }
+  .gate__head { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 12px; }
+  .gate__title { font-size: 13svh; margin: 0; }
+}
+
+.gate__flood { position: fixed; inset: 0; z-index: 3; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .stair { animation: step-in 0.6s var(--ease-out) backwards; animation-delay: calc(var(--i) * 50ms); }
+  @keyframes step-in { from { transform: translateX(-101%); } }
+}
+
+/* ---------- The loader: a ring that opens onto the page ---------- */
+/* As wide as the window rather than the page: the scrollbar comes back before the
+   ring opens, and nothing on it may move when that happens. */
+.story { --orbit: min(52vw, 32svh, 232px); --blink: calc(var(--orbit) * 0.42); right: auto; width: 100vw; justify-content: space-between; padding: clamp(20px, 4svh, 40px) var(--gutter); }
+/* The ring is in the exact middle of the screen; he and the line hang off it. */
+.story__stage { position: absolute; inset: 0; display: grid; place-items: center; }
+
+.orbit { position: relative; width: var(--orbit); height: var(--orbit); }
+.orbit__lens, .orbit svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.orbit circle { fill: none; }
+.orbit__line { stroke: color-mix(in srgb, var(--fg) 45%, var(--bg)); stroke-width: 2.5; }
+.orbit__track { stroke: var(--line); stroke-width: 8; }
+.orbit__fill { stroke: var(--accent); stroke-width: 8; stroke-linecap: round; }
+.orbit .orbit__head { fill: var(--fg); stroke: var(--accent); stroke-width: 5; }
+.orbit__words { font-stretch: 125%; letter-spacing: 0; fill: var(--fg); will-change: transform; }
+.orbit__words [data-word="1"], .orbit .orbit__words circle { fill: var(--accent); }
+.orbit__words g { opacity: 0.22; transition: opacity 0.3s; }
+.orbit__words g[data-lit] { opacity: 1; }
+/* The light behind it comes up with the number. */
+.orbit__glow { position: absolute; inset: -75%; width: 250%; height: 250%; max-width: none; color: var(--accent); opacity: calc(0.15 + var(--p) * 0.85); }
+/* Everything outside the opening, and the lid on it. Both are the colour of the
+   screen, so they only show themselves at the end. */
+.orbit__curtain, .orbit__disc { position: absolute; inset: calc((0.5 - var(--hole)) * 100%); border-radius: 50%; }
+.orbit__curtain { box-shadow: 0 0 0 220vmax var(--bg); will-change: transform; }
+.orbit__disc { background: var(--bg); will-change: transform; }
+.orbit__wave { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; }
+/* Off the back wheel, along the line and down. */
+.orbit__sparks { position: absolute; left: calc(50% - var(--blink) * 0.2); top: 0; }
+.orbit__sparks i { position: absolute; width: calc(var(--orbit) * 0.05); height: 3px; border-radius: 9px; background: var(--accent); opacity: 0; }
+.story:is([data-exit], [aria-valuenow="100"]) .orbit__sparks { visibility: hidden; }
+/* He skates on the outer line while it runs under him. */
+.orbit__blink { position: absolute; z-index: 1; left: 50%; top: 1px; width: var(--blink); margin: calc(var(--blink) * -0.955) 0 0 calc(var(--blink) * -0.5); }
+.orbit__percent { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: calc(var(--orbit) * 0.17); line-height: 1; font-variant-numeric: tabular-nums; }
+.orbit__percent span { font-size: 0.5em; margin: -0.5em 0 0 0.08em; color: var(--accent); }
+
+.story__line { position: absolute; inset-inline: 0; top: calc(50% + var(--orbit) / 2 + clamp(14px, 3svh, 24px)); font-size: 1.0625rem; line-height: 1.2; text-align: center; color: var(--fg-2); }
+.story__line strong { margin-right: 0.3em; font-weight: 700; color: var(--fg); }
+
+.story__foot { position: relative; margin-top: auto; font-size: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.story__note { color: var(--fg-2); min-height: 1.5em; }
+.story__skip { min-height: 44px; padding-inline: 4px; font-weight: 600; }
+
+@media (max-height: 520px) {
+  .story { --orbit: 40svh; padding-block: 10px 4px; }
+}
+
+/* The lid shrinks away, so the page shows through the ring, and then the ring
+   grows past the edges of the screen and takes the curtain with it. Only
+   transforms, so it stays smooth on any phone. */
+.story[data-exit] { pointer-events: none; background: none; }
+.story[data-exit] :is(.story__line, .story__foot, .orbit__glow) { opacity: 0; transition: opacity 0.3s; }
+.story[data-exit="lift"] .orbit__curtain { animation: iris 1.05s both; }
+.story[data-exit="lift"] .orbit__lens { animation: iris-ring 1.05s both; }
+.story[data-exit="lift"] :is(.orbit__disc, .orbit__percent) { animation: iris-lid 0.42s cubic-bezier(0.5, 0, 0.2, 1) both; }
+.story[data-exit="lift"] .orbit__blink { animation: iris-jump 0.6s both; }
+@keyframes iris { 0%, 40% { transform: scale(1); animation-timing-function: cubic-bezier(0.6, 0, 0.7, 0.4); } 100% { transform: scale(var(--zoom)); } }
+@keyframes iris-ring { 0%, 40% { transform: scale(1); animation-timing-function: cubic-bezier(0.6, 0, 0.7, 0.4); } 100% { transform: scale(var(--zoom)); } }
+@keyframes iris-lid { to { transform: scale(0); } }
+@keyframes iris-jump { 30% { transform: translateY(6%); animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.6); } 100% { transform: translateY(-100svh); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .orbit__words { animation: ring-turn 3.2s linear infinite; }
+  .orbit { animation: ring-in 0.7s var(--ease-spring); }
+  .orbit__wave { animation: ring-wave 0.8s var(--ease-out); }
+  .orbit__sparks i { animation: spark 0.52s linear calc(var(--i) * -0.087s) infinite; }
+  @keyframes ring-in { from { opacity: 0; transform: scale(0.5) rotate(-60deg); } }
+  @keyframes ring-wave { from { opacity: 0.9; } to { opacity: 0; transform: scale(1.75); } }
+  @keyframes spark { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(calc(var(--orbit) * (-0.2 - var(--i) * 0.03)), calc(var(--orbit) * (var(--i) * 0.045 - 0.09))) rotate(calc(24deg - var(--i) * 11deg)) scaleX(0.3); } }
+  .story__line { animation: line-in 0.36s var(--ease-out); }
+  @keyframes ring-turn { to { transform: rotate(-360deg); } }
+  @keyframes line-in { from { opacity: 0; transform: translateY(0.4em); } }
+}
+
+/* The odometer. Digits are trimmed to cap height so Blink can stand on them. */
+.year { display: flex; height: 0.7em; line-height: 0.74; font-variant-numeric: tabular-nums; }
+.year__digit { overflow: hidden; height: 0.76em; margin: -0.005em -0.06em 0 0; padding-right: 0.06em; }
+.year__digit > span { display: flex; flex-direction: column; transform: translateY(calc(var(--step) * -0.76em)); transition: transform 0.3s var(--ease-out); }
+.year__digit > span > span { height: 0.76em; line-height: 0.76; }

@@ -1,0 +1,26 @@
+/* The last screen follows the light in Roorkee: pale by day, dark at night. */
+.contact { padding-top: var(--pad); transition: background-color 0.6s; overflow: clip; }
+.contact .lead { max-width: 34ch; margin-top: clamp(18px, 3svh, 32px); }
+.contact__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+/* The address runs the full width, and it is the ground Blink stands on. The
+   divisors are the measured width of the address, in em. */
+.mail { --blink: clamp(104px, 18svh, 190px); position: relative; container-type: inline-size; margin-top: clamp(24px, 6svh, 72px); padding-top: calc(var(--blink) * 0.95); padding-bottom: clamp(28px, 6svh, 64px); }
+.mail__text { --beat: 22ms; display: flex; font-size: calc(100cqi / 9.32 * var(--fit, 1)); font-stretch: 75%; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
+@media (min-width: 820px) { .mail__text { font-size: calc(100cqi / 16.1 * var(--fit, 1)); font-stretch: 125%; } }
+.mail .hopper:not([data-placed]) { left: 51%; top: calc(var(--blink) * 0.95 + 4px); }
+@media (min-width: 820px) { .mail .hopper:not([data-placed]) { top: calc(var(--blink) * 0.95 + 10px); } }
+.mail__text span { display: block; transform-origin: 50% 80%; }
+.mail__text:focus-visible { outline-offset: 8px; border-radius: 12px; }
+
+.foot { padding-block: clamp(36px, 6svh, 64px) calc(104px + env(safe-area-inset-bottom)); }
+.foot .wrap { display: grid; gap: 24px; }
+.foot nav, .foot__more { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; }
+.foot nav a { font-size: 1.25rem; font-weight: 600; }
+.foot p { max-width: 44ch; color: var(--fg-2); }
+.foot__more { color: var(--fg-2); }
+@media (min-width: 1080px) {
+  .foot { padding-bottom: clamp(40px, 7svh, 72px); }
+  .foot .wrap { grid-template-columns: 1fr auto; gap: 16px 48px; align-items: center; padding-right: 200px; }
+}

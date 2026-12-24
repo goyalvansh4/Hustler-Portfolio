@@ -1,0 +1,85 @@
+/* One section, three readers. The tab decides the panel and the surface. */
+.for-you { padding-block: var(--pad) var(--pad-end); transition: background-color 0.45s; }
+.for-you .title { max-width: 12ch; }
+
+.tabs { display: inline-flex; gap: 6px; margin-top: clamp(24px, 4svh, 40px); padding: 6px; border-radius: 99px; background: var(--fill); }
+.tabs button { min-height: 48px; padding-inline: clamp(16px, 2.4vw, 28px); border-radius: 99px; font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem); font-weight: 600; transition: background-color 0.25s, color 0.25s; }
+.tabs button[aria-selected="true"] { background: var(--fg); color: var(--bg); }
+@media (hover: hover) { .tabs button:not([aria-selected="true"]):hover { background: var(--line); } }
+
+.panel { margin-top: clamp(36px, 7svh, 80px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+.panel h3 { font-size: clamp(2.1rem, 1.3rem + 3.2vw, 4.25rem); font-stretch: 108%; line-height: 0.94; max-width: 15ch; }
+.panel .lead { margin-top: 16px; max-width: 38ch; color: var(--fg); }
+.panel__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.panel__note { margin-top: 14px; color: var(--fg-2); }
+@media (min-width: 1080px) { .panel { grid-template-columns: 1fr 1fr; gap: clamp(48px, 6vw, 112px); align-items: center; } }
+
+/* Students: the staircase from the front door, now as a picker. */
+.years { --step-h: clamp(54px, 9svh, 84px); --blink: clamp(96px, 17svh, 170px); position: relative; margin-left: calc(var(--gutter) * -1); padding-top: calc(var(--blink) * 0.98); }
+/* In one column the advice comes first: it is the answer to what they just picked. */
+@media (max-width: 1079px) { .years { order: 1; margin-top: -40px; } }
+@media (min-width: 1464px) { .years { margin-left: calc((100vw - 1320px) / -2); } }
+.years__steps { display: flex; flex-direction: column-reverse; gap: 6px; }
+.years .stair { --down: (3 - var(--i)); --from: 40%; --grow: 15%; width: calc(94% - var(--i) * var(--grow)); padding-left: var(--gutter); cursor: pointer; animation: none; transition: background-color 0.3s, color 0.3s; }
+@media (min-width: 1464px) { .years .stair { padding-left: calc((100vw - 1320px) / 2); } }
+.years .stair__label { font-size: clamp(1.35rem, 1.1rem + 1vw, 2.25rem); }
+.years .stair:has(:checked) { background: var(--strong); color: var(--paper); }
+.years .stair:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.years input { position: absolute; opacity: 0; pointer-events: none; }
+
+/* Clients: one question open at a time, and every tap writes a line of the letter.
+   The rows add up to the same height whichever is open, so the letter stays put. */
+.asks { display: grid; align-content: start; gap: 8px; margin-top: 28px; min-height: 304px; }
+@media (min-width: 560px) { .asks { min-height: 262px; } }
+@media (min-width: 1080px) { .asks__title { display: flex; align-items: flex-end; min-height: 1.88em; } }
+.ask-row { border-radius: 30px; background: var(--fill); transition: background-color 0.35s; }
+.ask-row[data-open] { background: var(--paper); }
+.ask-row__head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 22px 8px 14px; border-radius: 30px; text-align: left; font-size: 1.125rem; font-weight: 600; line-height: 1.2; }
+.ask-row:not([data-open], [data-answered]) .ask-row__head { color: var(--fg-2); }
+.ask-row__mark { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--line); font-size: 1rem; font-variant-numeric: tabular-nums; transition: background-color 0.3s, color 0.3s; }
+.ask-row:is([data-open], [data-answered]) .ask-row__mark { background: var(--accent); color: var(--paper); }
+.ask-row__answer { margin-left: auto; text-align: right; color: var(--accent); }
+.ask-row__fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.5s var(--ease-out), visibility 0s 0.5s; }
+.ask-row[data-open] .ask-row__fold { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.5s var(--ease-out); }
+.ask-row__fold > div { overflow: hidden; min-height: 0; }
+.ask-row__options { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 14px 16px; }
+@media (hover: hover) { .ask-row:not([data-open]):hover { background: var(--line); } }
+
+.chip { display: inline-flex; align-items: center; min-height: 48px; padding-inline: 20px; border-radius: 99px; background: var(--fill); font-weight: 500; transition: background-color 0.2s, color 0.2s, transform 0.25s var(--ease-out); }
+@media (hover: hover) { .chip:hover { background: var(--line); } }
+.chip:active { transform: scale(0.95); }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+.letter { position: relative; margin-top: 120px; padding: clamp(26px, 3vw, 44px); border-radius: 32px; }
+.letter__blink { position: absolute; right: 9%; bottom: calc(100% - 6px); width: 132px; }
+.letter__text { display: grid; gap: 14px; font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.75rem); line-height: 1.25; font-weight: 500; }
+.letter__text > span { display: block; }
+.letter__blank { height: 0.62em; margin-block: 0.32em; border-radius: 99px; background: var(--line); }
+.letter__blank:nth-child(2) { width: 74%; } .letter__blank:nth-child(3) { width: 88%; } .letter__blank:nth-child(4) { width: 62%; }
+.letter__line { animation: written 0.7s var(--ease-out); }
+@keyframes written { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% 0 -10% 0); } }
+@media (min-width: 1080px) { .letter { margin-top: 0; } }
+
+.process { grid-column: 1 / -1; display: grid; gap: 6px; margin-left: calc(var(--gutter) * -1); }
+.process li { width: calc(52% + var(--i) * 13%); padding: 14px 24px 14px var(--gutter); border-radius: 0 99px 99px 0; background: var(--fill); font-weight: 600; }
+.process span { margin-right: 12px; color: var(--fg-2); }
+@media (min-width: 1080px) {
+  .process { grid-template-columns: repeat(4, 1fr); margin: 0; }
+  .process li { --slide-from: -48px; width: auto; padding: 18px 28px; border-radius: 99px; }
+}
+
+/* Recruiters: the facts, nothing to click through. */
+.facts { display: grid; }
+.facts div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 4px 20px; padding-block: 15px; border-top: 2px solid var(--line); }
+.facts div:last-child { border-bottom: 2px solid var(--line); }
+.facts dt { color: var(--fg-2); }
+.facts dd { font-weight: 600; font-size: 1.1875rem; line-height: 1.35; }
+@media (min-width: 560px) { .facts div { grid-template-columns: 8.5rem minmax(0, 1fr); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .advice { animation: panel-in 0.5s var(--ease-out) backwards; }
+  .ask-row[data-open] .chip { animation: chip-in 0.5s var(--ease-spring) calc(0.12s + var(--i) * 55ms) backwards; }
+  .ask-row__answer { animation: chip-in 0.45s var(--ease-spring); }
+  @keyframes chip-in { from { opacity: 0; transform: translateY(14px) scale(0.8); } }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(24px); } }
+}

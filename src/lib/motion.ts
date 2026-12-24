@@ -1,34 +1,51 @@
-import type { Transition, Variants } from "framer-motion";
+/* The whole animation toolkit. One-off moves use the Web Animations API, so
+   they run off the main thread; anything that chases the pointer uses
+   frameLoop, which only ticks while its element is on screen. */
 
-/* One motion language for the whole site. Every section reveals with the
-   same curve, distance and rhythm — that consistency is what reads as
-   "smooth" rather than any single animation being fancy. */
+export const EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
+export const EASE_IN_OUT = "cubic-bezier(0.76, 0, 0.24, 1)";
 
-export const EASE = [0.22, 1, 0.36, 1] as const;
+/* Exact quadratics: together they make a true gravity arc. */
+export const RISE = "cubic-bezier(0.333, 0.667, 0.667, 1)";
+export const FALL = "cubic-bezier(0.333, 0, 0.667, 0.333)";
 
-export const spring: Transition = { type: "spring", stiffness: 260, damping: 26, mass: 0.9 };
+export const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
-/* Parent: orchestrates only. Children carry the actual motion. */
-export const stagger = (each = 0.08, delay = 0.04): Variants => ({
-  hidden: {},
-  show: { transition: { staggerChildren: each, delayChildren: delay } },
-});
+export const prefersReducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* Short travel + a touch of blur. A long slide reads as "loading in";
-   14px with blur clearing reads as content settling into focus. */
-export const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 14, filter: "blur(6px)" },
-  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.8, ease: EASE } },
+export const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Calls `onChange` with whether `el` is on screen. Returns a cleanup. */
+export const watchVisibility = (el: Element, onChange: (visible: boolean) => void, rootMargin = "0px") => {
+  const io = new IntersectionObserver(([entry]) => onChange(entry.isIntersecting), { rootMargin });
+  io.observe(el);
+  return () => io.disconnect();
 };
 
-export const fadeIn: Variants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { duration: 0.9, ease: EASE } },
+/** Runs `step` every frame while `el` is on screen. `step` may return false to
+    sleep until `wake()` is called, so an idle scene costs nothing. */
+export const frameLoop = (el: Element, step: (dt: number) => boolean | void) => {
+  let raf = 0;
+  let last = 0;
+  let visible = false;
+
+  const tick = (now: number) => {
+    raf = 0;
+    const dt = Math.min((now - last) / 1000, 1 / 30);
+    last = now;
+    if (step(dt) !== false && visible) raf = requestAnimationFrame(tick);
+  };
+  const wake = () => {
+    if (raf || !visible) return;
+    last = performance.now();
+    raf = requestAnimationFrame(tick);
+  };
+  const unwatch = watchVisibility(el, (v) => { visible = v; wake(); }, "10% 0px");
+
+  return { wake, stop: () => { cancelAnimationFrame(raf); raf = 0; visible = false; unwatch(); } };
 };
 
-/* Spread onto any motion element that should reveal on scroll. */
-export const reveal = {
-  initial: "hidden",
-  whileInView: "show",
-  viewport: { once: true, amount: 0.15 },
-} as const;
+/** Frame-rate independent easing towards a target. */
+export const approach = (from: number, to: number, speed: number, dt: number) =>
+  to + (from - to) * Math.exp(-speed * dt);

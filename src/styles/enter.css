@@ -1,0 +1,48 @@
+/* How things arrive (lib/enter.ts). Each kind of element has a move of its own:
+   titles come up word by word, bars slide out of the left edge, the letter lands
+   on the table. --n is the place in the queue of what came on screen together. */
+.word { display: inline-block; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html[data-motion] [data-enter]:not([data-in]) { opacity: 0; }
+  html[data-motion] [data-enter="letters"]:not([data-in]) ~ .hopper { opacity: 0; }
+  html[data-motion] [data-in] { --wait: calc(var(--n, 0) * 85ms); }
+
+  html[data-motion] [data-in][data-enter="rise"] { animation: enter-rise 0.85s var(--ease-out) var(--wait) backwards; }
+  html[data-motion] [data-in][data-enter="slide"] { animation: enter-slide 0.85s var(--ease-out) var(--wait) backwards; }
+  html[data-motion] [data-in][data-enter="pop"] { animation: enter-pop 0.7s var(--ease-spring) var(--wait) backwards; }
+  /* From under the grass: the ground is painted over it. */
+  html[data-motion] [data-in][data-enter="grow"] { animation: enter-grow 0.9s var(--ease-spring) 0.25s backwards; }
+
+  html[data-motion] [data-in] .word { clip-path: inset(-0.12em -0.1em -0.2em); }
+  html[data-motion] [data-in] .word > span { display: inline-block; transform-origin: 0 100%; animation: enter-word 0.9s var(--ease-out) backwards; animation-delay: var(--wait); }
+  html[data-motion] [data-in] .word:nth-child(2) > span { animation-delay: calc(var(--wait) + 70ms); }
+  html[data-motion] [data-in] .word:nth-child(3) > span { animation-delay: calc(var(--wait) + 140ms); }
+  html[data-motion] [data-in] .word:nth-child(4) > span { animation-delay: calc(var(--wait) + 210ms); }
+  html[data-motion] [data-in] .word:nth-child(5) > span { animation-delay: calc(var(--wait) + 280ms); }
+  html[data-motion] [data-in] .word:nth-child(n + 6) > span { animation-delay: calc(var(--wait) + 350ms); }
+
+  /* Big words he stands on: letter by letter, and then he drops in. */
+  html[data-motion] [data-in][data-enter="letters"] > * { animation: enter-letter 0.8s var(--ease-spring) calc(var(--i) * var(--beat, 70ms)) backwards; }
+  html[data-motion] [data-in][data-enter="letters"] ~ .hopper { animation: enter-drop 0.75s var(--ease-spring) 0.45s backwards; }
+
+  /* The letter lands, he jumps on it, and the lines are drawn. */
+  html[data-motion] [data-in][data-enter="letter"] { animation: enter-letter-lands 0.9s var(--ease-spring) var(--wait) backwards; }
+  html[data-motion] [data-in] .letter__blink { animation: enter-drop 0.75s var(--ease-spring) 0.6s backwards; }
+  html[data-motion] [data-in] .letter__blank { transform-origin: left; animation: enter-line 0.8s var(--ease-out) calc(0.35s + var(--i) * 0.16s) backwards; }
+
+  /* The year is drawn from January on. */
+  html[data-motion] [data-in][data-enter="draw"] .ridge__bars { animation: enter-draw 1.5s var(--ease-in-out) backwards; }
+  html[data-motion] [data-in][data-enter="draw"] .ridge__blink > div { animation: enter-pop 0.6s var(--ease-spring) 0.9s backwards; }
+
+  @keyframes enter-rise { from { opacity: 0; transform: translateY(44px); } }
+  @keyframes enter-slide { from { transform: translateX(var(--slide-from, -101vw)); } }
+  @keyframes enter-pop { from { opacity: 0; transform: scale(0.72); } }
+  @keyframes enter-grow { from { transform: translateY(101%); } }
+  @keyframes enter-word { from { transform: translateY(118%) rotate(7deg); } }
+  @keyframes enter-letter { from { opacity: 0; transform: translateY(46%) scaleY(0.6); } }
+  @keyframes enter-drop { from { opacity: 0; transform: translateY(-110px); } }
+  @keyframes enter-letter-lands { from { opacity: 0; transform: translateY(110px) rotate(-4deg); } }
+  @keyframes enter-line { from { transform: scaleX(0); } }
+  @keyframes enter-draw { from { clip-path: inset(-10% 100% 0 0); } to { clip-path: inset(-10% 0 0 0); } }
+}

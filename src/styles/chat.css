@@ -1,0 +1,43 @@
+.ask { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 50; display: flex; align-items: center; gap: 12px; height: 60px; padding: 5px; border-radius: 99px; background: var(--raised); color: var(--paper); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08); font-weight: 600; transition: transform 0.45s var(--ease-out), visibility 0s 0.45s; transform: translateY(160%); visibility: hidden; }
+.ask[data-show] { transform: none; visibility: visible; transition: transform 0.45s var(--ease-spring); }
+/* There is only one Blink: while he digs, he can't answer questions. */
+:root:has(.dig[data-live] .shop[data-phase="digging"]) .ask { transform: translateY(160%); visibility: hidden; transition: transform 0.45s var(--ease-out), visibility 0s 0.45s; }
+.ask:focus-visible { outline-color: var(--glow); }
+.ask__face { flex: none; width: 50px; height: 50px; border-radius: 50%; background: var(--tint); overflow: hidden; transition: background-color 0.25s; }
+.ask__label { display: none; padding-right: 22px; }
+/* Only where it can't sit on top of what someone is reading. */
+@media (min-width: 820px) and (min-height: 760px) { .ask__label { display: block; } }
+@media (hover: hover) { .ask:hover .ask__face { background: var(--glow); } }
+
+.chat { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; height: 100dvh; animation: chat-in 0.4s var(--ease-out); }
+@media (min-width: 560px) { .chat { inset: auto 16px 16px auto; width: 420px; height: min(640px, 100dvh - 32px); border-radius: 32px; overflow: hidden; transform-origin: 90% 100%; box-shadow: 0 0 0 1px rgb(12 15 14 / 0.12), 0 24px 60px -12px rgb(12 15 14 / 0.4); } }
+@keyframes chat-in { from { opacity: 0; transform: translateY(32px) scale(0.96); } }
+
+.chat__head { flex: none; display: flex; align-items: center; gap: 14px; padding: 14px 14px 14px 18px; background: var(--deep); color: var(--paper); }
+.chat__face { flex: none; width: 60px; height: 60px; border-radius: 50%; background: var(--tint); overflow: hidden; }
+.chat__title { font-size: 1.5rem; font-stretch: 108%; line-height: 1; }
+.chat__sub { font-size: 1rem; line-height: 1.25; margin-top: 5px; }
+.chat__head button { flex: none; margin-left: auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / 0.14); }
+
+.chat__log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 20px 18px; font-size: 1.0625rem; line-height: 1.45; }
+.chat__log > :first-child { margin-top: auto; }
+.said { max-width: 88%; padding: 12px 18px; border-radius: 24px; background: var(--fill); overflow-wrap: anywhere; }
+.said--you { align-self: flex-end; background: var(--fg); color: var(--bg); }
+.said--oops { background: color-mix(in srgb, #b5652b 16%, var(--paper)); }
+.said a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.said p + p, .said ul, .said ol { margin-top: 8px; }
+.said ul { list-style: disc; padding-left: 20px; }
+.said ol { list-style: decimal; padding-left: 20px; }
+.said li + li { margin-top: 4px; }
+.chat__quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.chat__quick .chip { min-height: 44px; padding-inline: 18px; }
+
+/* While he thinks, there is only a cursor. */
+.caret { display: block; width: 4px; height: 1.4em; border-radius: 9px; background: var(--accent); animation: caret 1s step-end infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+
+.chat__form { flex: none; display: flex; gap: 8px; padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); }
+.chat__form input { flex: 1; min-width: 0; height: 52px; padding-inline: 20px; border-radius: 99px; background: var(--fill); color: var(--fg); font-size: 1.0625rem; }
+.chat__form input::placeholder { color: var(--fg-2); opacity: 1; }
+.chat__form button { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--fg); color: var(--bg); }
+.chat__form button:disabled { background: var(--line); color: var(--fg-2); }
