@@ -1,0 +1,7 @@
+.lost { min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding-top: clamp(64px, 12svh, 128px); overflow: clip; }
+.lost .title { max-width: 10ch; }
+.lost .lead { max-width: 40ch; margin-top: clamp(16px, 3svh, 28px); }
+.lost__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.lost__stage { --blink: clamp(120px, 24svh, 230px); position: relative; padding-top: calc(var(--blink) * 0.8); }
+.lost__blink { position: absolute; left: 50%; bottom: calc(min(40vw, 46svh) * 0.652); width: var(--blink); margin-left: calc(var(--blink) * -0.5); }
+.lost__code { font-size: min(40vw, 46svh); line-height: 0.68; text-align: center; margin-bottom: -0.02em; }

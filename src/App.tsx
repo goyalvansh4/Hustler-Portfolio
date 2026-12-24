@@ -1,30 +1,6 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { Analytics } from "@vercel/analytics/react";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import Index from "./pages/Index.tsx";
-import NotFound from "./pages/NotFound.tsx";
+import Index from "./pages/Index";
+import NotFound from "./pages/NotFound";
 
-const queryClient = new QueryClient();
-
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-      {/* /react entrypoint — this is a Vite SPA, not Next.js */}
-      <Analytics />
-    </TooltipProvider>
-  </QueryClientProvider>
-);
-
-export default App;
+/* Two pages, no router: "/" and everything else. The 404 is prerendered to its
+   own file, so unknown URLs get a real 404 status from the host. */
+export const App = ({ path }: { path: string }) => (path === "/" || path === "/index.html" ? <Index /> : <NotFound />);

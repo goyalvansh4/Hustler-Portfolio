@@ -1,0 +1,59 @@
+/* A cross-section of the ground. The shop stands on the grass, my stack lies
+   under it, and the right-hand column is where Blink digs. */
+.dig { --blink: 104px; --hole: 96px; position: relative; padding-top: var(--pad); overflow: clip; }
+@media (min-width: 820px) { .dig { --blink: clamp(130px, 19svh, 170px); --hole: clamp(124px, 18svh, 160px); } }
+
+.dig__surface { display: grid; gap: 36px; }
+.dig__surface .lead { max-width: 40ch; margin-top: clamp(18px, 3svh, 32px); }
+.dig__surface .title { max-width: 12ch; }
+@media (min-width: 1080px) { .dig__surface { grid-template-columns: 1fr auto; align-items: end; } .dig__surface header { padding-bottom: clamp(40px, 8svh, 88px); } }
+
+.shop { width: calc(100% - var(--hole) - 20px); max-width: 300px; padding: 20px 20px 22px; border-radius: 28px 28px 0 0; }
+@media (min-width: 1080px) { .shop { width: 300px; margin-right: calc(var(--hole) + 32px); } }
+.shop svg { display: block; width: 62%; margin: 4px auto 10px; }
+.shop__line { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.1875rem; font-weight: 600; }
+.shop .btn { width: 100%; margin-top: 14px; }
+.shop .btn[aria-disabled="true"] { background: var(--line); color: var(--fg); cursor: default; }
+.shop .btn[aria-disabled="true"]::before { content: none; }
+.shop[data-phase="broken"] { animation: shake 0.45s; }
+@keyframes shake { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-4px); } }
+.shop__mug { transform-origin: 50% 90%; transition: transform 0.6s var(--ease-spring); }
+.shop[data-phase="done"] .shop__mug { transform: translateY(-14px) rotate(-7deg); }
+
+.dig__ground { position: relative; }
+.dig__shaft { position: absolute; z-index: 1; top: 0; bottom: 0; right: max(var(--gutter), 50% - 660px); width: var(--hole); background: var(--ink); clip-path: inset(0 0 calc(100% - var(--dug)) 0 round 0 0 99px 99px); transition: clip-path var(--dig-time) var(--ease-in-out); }
+.dig__blink { z-index: 3; }
+.dig__blink:not([data-placed]) { left: auto; top: 2px; right: calc(max(var(--gutter), 50% - 660px) + var(--hole) * 0.52); }
+
+.layer { position: relative; }
+.layer__row { display: grid; grid-template-columns: minmax(0, 1fr) var(--hole); gap: 0 20px; min-height: 172px; }
+.layer__text { align-self: center; padding-block: 20px; }
+.layer__name { font-size: clamp(1.6rem, 1.1rem + 2vw, 3rem); font-stretch: 100%; line-height: 1; }
+.layer__tools { margin-top: 10px; color: var(--fg-2); line-height: 1.4; }
+.layer__finding { margin-top: 10px; font-weight: 600; line-height: 1.35; opacity: 0; transform: translateY(8px); transition: opacity 0.35s, transform 0.5s var(--ease-out); }
+.layer[data-found] .layer__finding { opacity: 1; transform: none; }
+@media (min-width: 1080px) {
+  .layer__row { min-height: clamp(118px, 17svh, 168px); }
+  .layer__text { display: grid; grid-template-columns: 4fr 6fr; gap: 0 32px; align-items: center; }
+  .layer__finding { grid-column: 2; }
+  .layer__tools { margin: 0; }
+  .layer__name { grid-row: span 2; }
+  .layer__finding { margin-top: 6px; font-size: 1.25rem; }
+}
+
+.layer__hole { position: relative; z-index: 2; }
+.bug { position: absolute; left: 50%; bottom: 18%; width: 38px; margin-left: -19px; }
+.dig[data-live] .layer:not([data-found]) .bug { animation: bug-walk 5s ease-in-out infinite; }
+.layer[data-found] .bug { opacity: 0; scale: 0; transition: scale 0.18s, opacity 0.18s; }
+@keyframes bug-walk { 0%, 100% { transform: translateX(-24px) rotate(90deg); } 45% { transform: translateX(24px) rotate(90deg); } 50% { transform: translateX(24px) rotate(-90deg); } 95% { transform: translateX(-24px) rotate(-90deg); } }
+
+/* Soil in the colour of whichever layer he is in. */
+.dirt { position: absolute; left: 50%; bottom: 14px; visibility: hidden; }
+.layer[data-here] .dirt { visibility: visible; }
+.dirt i { position: absolute; width: 16px; height: 8px; border-radius: 9px; background: var(--bg); }
+.layer[data-here] .dirt i { animation: fling 0.56s linear infinite; animation-delay: calc(var(--n) * -0.09s); }
+@keyframes fling { from { transform: translate(0, 0) rotate(0); } 60% { opacity: 1; } to { transform: translate(calc((var(--n) - 2.5) * 22px), -92px) rotate(220deg); opacity: 0; } }
+
+.dig__bedrock { color: var(--fg-2); box-shadow: inset 0 1px var(--line); padding-block: 36px clamp(56px, 9svh, 96px); }
+.dig__bedrock strong { color: var(--fg); font-weight: 600; }
+.dig__bedrock p { max-width: 62ch; font-size: 1.1875rem; }

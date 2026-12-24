@@ -1,0 +1,28 @@
+/* One dark capsule that reads the same over every section colour. */
+.nav { position: fixed; inset: 12px 0 auto; z-index: 60; display: flex; justify-content: center; padding-inline: 12px; pointer-events: none; }
+.nav__bar { pointer-events: auto; display: flex; align-items: center; gap: 8px; width: 100%; max-width: 480px; height: 60px; padding: 8px 8px 8px 24px; border-radius: 99px; background: var(--raised); color: var(--paper); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08); }
+@media (min-width: 1080px) { .nav__bar { width: auto; max-width: none; gap: 20px; } }
+.nav__name { font-size: 1.25rem; font-stretch: 112%; letter-spacing: -0.02em; white-space: nowrap; margin-right: auto; padding-block: 10px; }
+.nav__links { display: none; position: relative; }
+@media (min-width: 1080px) { .nav__links { display: flex; } }
+.nav__links a { position: relative; z-index: 1; display: flex; align-items: center; height: 44px; padding-inline: 16px; border-radius: 99px; font-size: 1.0625rem; font-weight: 500; transition: color 0.25s; }
+.nav__marker { position: absolute; left: 0; top: 0; height: 44px; border-radius: 99px; background: rgb(255 255 255 / 0.14); transition: transform 0.5s var(--ease-out), width 0.5s var(--ease-out); }
+.nav__cta { --fg: var(--paper); --bg: var(--ink); --accent: var(--glow); display: none; }
+@media (min-width: 560px) { .nav__cta { display: inline-flex; } .nav__bar { max-width: 620px; } }
+@media (min-width: 1080px) { .nav__bar { max-width: none; } }
+.nav__trigger { height: 44px; padding-inline: 20px; border-radius: 99px; background: rgb(255 255 255 / 0.14); font-size: 1.0625rem; font-weight: 600; }
+@media (min-width: 1080px) { .nav__trigger { display: none; } }
+.nav :focus-visible { outline-color: var(--glow); }
+
+/* Phone menu: the same staircase as the front door. */
+.menu { --step-h: clamp(52px, 9.4svh, 84px); --from: 50%; --grow: 9%; position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; overflow: hidden auto; visibility: hidden; opacity: 0; transition: opacity 0.25s, visibility 0s 0.25s; }
+.menu.is-open { visibility: visible; opacity: 1; transition: opacity 0.2s; }
+/* The bar stays on screen, so it must not shift when the scrollbar goes. */
+html:has(.menu.is-open) { overflow: hidden; scrollbar-gutter: stable; }
+.menu__steps { display: grid; gap: 6px; margin-top: auto; padding-top: 88px; }
+.menu .stair { transform: translateX(-101%); transition: transform 0.55s var(--ease-out); transition-delay: calc(var(--i) * 40ms); animation: none; }
+.menu.is-open .stair { transform: none; }
+.menu__foot { display: flex; flex-wrap: wrap; gap: 8px 28px; padding: 24px var(--gutter) calc(24px + env(safe-area-inset-bottom)); }
+.menu__foot .themes { flex-basis: 100%; }
+.menu__foot a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.1875rem; }
+@media (scripting: none) { .nav__trigger { display: none; } }

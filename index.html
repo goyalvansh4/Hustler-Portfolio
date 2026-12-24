@@ -2,63 +2,47 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-    <title>Vansh Gupta — Full Stack Engineer</title>
-    <meta name="description" content="Vansh Gupta — Full Stack Engineer in Roorkee, India. React, Next.js and TypeScript on the frontend; NestJS, GraphQL and Postgres behind it. Founding member of GoDevelopers. Open to work." />
+    <title>Vansh Gupta, Full Stack Engineer</title>
+    <meta name="description" content="Vansh Gupta is a full stack engineer in Roorkee, India. He works on Ooulet, an online store builder, and builds web products end to end with React, Next.js, NestJS and PostgreSQL. Open to full-time roles and select freelance work." />
     <meta name="author" content="Vansh Gupta" />
-    <meta name="keywords" content="Vansh Gupta, Full Stack Engineer, Full Stack Developer, React Developer, NestJS Developer, TypeScript, Next.js, GraphQL, Roorkee, Uttarakhand, India, Software Engineer Portfolio" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="googlebot" content="index, follow" />
-    <meta name="theme-color" content="#0d0f14" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b0b0a" />
+    <!-- Today's colours, before the first paint. vercel.json allows this script by its hash (src/test/theme.test.ts). -->
+    <script>(function(d,l,t){try{t=localStorage.getItem("theme")}catch(e){}l=["copper","oxblood","lilac","vermilion"];d.dataset.theme=l.indexOf(t)<0?l[Math.floor((Date.now()/6e4-new Date().getTimezoneOffset())/1440)%4]:t})(document.documentElement)</script>
+    <link rel="canonical" href="%SITE_URL%/" />
 
-    <!-- Canonical -->
-    <link rel="canonical" href="https://aboutvansh.vercel.app/" />
+    <link rel="preload" href="/src/assets/fonts/anek-display.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/anek-text.woff2" as="font" type="font/woff2" crossorigin />
 
-    <!-- Open Graph -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
     <meta property="og:type" content="profile" />
-    <meta property="og:site_name" content="Vansh Gupta — Portfolio" />
-    <meta property="og:title" content="Vansh Gupta — Full Stack Engineer" />
-    <meta property="og:description" content="Full Stack Engineer in Roorkee, India. React/Next.js on the frontend, NestJS/GraphQL on the backend. Founding member of GoDevelopers — 8 live products. Open to work." />
-    <meta property="og:url" content="https://aboutvansh.vercel.app/" />
-    <meta property="og:image" content="https://aboutvansh.vercel.app/og-image.png" />
+    <meta property="og:site_name" content="Vansh Gupta" />
+    <meta property="og:title" content="Vansh Gupta, Full Stack Engineer" />
+    <meta property="og:description" content="I build web products end to end. Eight of them are live, and a very small me will show you around." />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:image" content="%SITE_URL%/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Vansh Gupta — Full Stack Engineer" />
+    <meta property="og:image:alt" content="A small 3D figure of Vansh standing on his name" />
     <meta property="og:locale" content="en_US" />
     <meta property="profile:first_name" content="Vansh" />
     <meta property="profile:last_name" content="Gupta" />
-
-    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Vansh Gupta — Full Stack Engineer" />
-    <meta name="twitter:description" content="Full Stack Engineer in Roorkee, India. React/Next.js on the frontend, NestJS/GraphQL on the backend. Open to work." />
-    <meta name="twitter:image" content="https://aboutvansh.vercel.app/og-image.png" />
-    <meta name="twitter:image:alt" content="Vansh Gupta — Full Stack Engineer" />
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate icon" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
-
-    <!-- First avatar frame is above the fold on the gate — fetch it with the
-         document rather than after the JS bundle parses. -->
-    <link rel="preload" as="image" href="/avatar/stand.webp" type="image/webp" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..900&family=JetBrains+Mono:wght@400..800&display=swap" />
-
-    <!-- Structured data — lets search engines render Vansh as a Person
-         entity (knowledge panel eligible) rather than just a page title. -->
+    <!-- Lets search engines treat Vansh as a person, not only as a page title. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Vansh Gupta",
-        "url": "https://aboutvansh.vercel.app/",
-        "image": "https://aboutvansh.vercel.app/og-image.png",
+        "url": "%SITE_URL%/",
+        "image": "%SITE_URL%/og-image.png",
         "jobTitle": "Full Stack Engineer",
-        "description": "Full Stack Engineer at Digital Umbrella and founding member of GoDevelopers. React, Next.js, NestJS, GraphQL and PostgreSQL.",
+        "description": "Full stack engineer at Digital Umbrella and founding member of GoDevelopers. React, Next.js, NestJS, GraphQL and PostgreSQL.",
         "email": "mailto:vanshgupta7668@gmail.com",
         "address": {
           "@type": "PostalAddress",
@@ -66,18 +50,9 @@
           "addressRegion": "Uttarakhand",
           "addressCountry": "IN"
         },
-        "worksFor": {
-          "@type": "Organization",
-          "name": "Digital Umbrella"
-        },
-        "alumniOf": {
-          "@type": "CollegeOrUniversity",
-          "name": "Quantum University, Roorkee"
-        },
-        "knowsAbout": [
-          "React", "TypeScript", "Next.js", "NestJS", "GraphQL",
-          "Prisma", "PostgreSQL", "Kafka", "OpenSearch", "Docker"
-        ],
+        "worksFor": { "@type": "Organization", "name": "Digital Umbrella" },
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "Quantum University, Roorkee" },
+        "knowsAbout": ["React", "TypeScript", "Next.js", "NestJS", "GraphQL", "Prisma", "PostgreSQL", "Kafka", "OpenSearch", "Docker"],
         "sameAs": [
           "https://github.com/goyalvansh4",
           "https://www.linkedin.com/in/vansh-gupta-b220961b7",
@@ -85,6 +60,7 @@
         ]
       }
     </script>
+
   </head>
 
   <body>

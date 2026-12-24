@@ -1,4 +1,4 @@
-import activity from "./github-activity.json";
+import { gd } from "./site";
 
 export const profile = {
   name: "Vansh Gupta",
@@ -22,16 +22,6 @@ export const profile = {
   resumeUrl:
     "https://drive.google.com/file/d/1Xl5iWG36j1OTlGVzd3iDh8nBbEQ-wKGC/view?usp=sharing",
 };
-
-/* ------------------------------------------------------------------ *
- * Headline numbers — used in Hero + About. Keep these honest.
- * ------------------------------------------------------------------ */
-export const stats = [
-  { value: "2+",  label: "Years shipping",  sub: "full-stack, in production" },
-  { value: "8",   label: "Live products",   sub: "built with GoDevelopers" },
-  { value: `${(Math.floor(activity.total / 1000) * 1000).toLocaleString("en-IN")}+`, label: "Contributions", sub: "on GitHub, last 12 months" },
-  { value: `${activity.activeDays}`, label: "Days active", sub: `of the last ${activity.totalDays}, on GitHub` },
-];
 
 /* ------------------------------------------------------------------ *
  * Skills — grouped by layer, with a short "proof" line each.
@@ -153,102 +143,86 @@ export const experience: Role[] = [
 ];
 
 /* ------------------------------------------------------------------ *
- * Projects — `featured` ones get the large cards.
+ * Projects, strongest first. The first one opens by default.
  * ------------------------------------------------------------------ */
 export type Project = {
+  slug: string;
   title: string;
   tagline: string;
   desc: string;
   stack: string[];
-  tag: "Live" | "Production" | "Internal" | "Side project";
   link: string;
-  /* Real screenshot of the live product (public/projects, 960×600 webp). */
-  image?: string;
-  /* Landing page is a sign-in wall — said on the card so a click never
-     feels like a dead end. */
+  /** The landing page is a sign-in screen. Said up front, so a click never
+      feels like a dead end. */
   gated?: boolean;
-  featured?: boolean;
 };
 
 export const projects: Project[] = [
   {
+    slug: "about",
+    title: "GoDevelopers",
+    tagline: "The community’s own site",
+    desc: "The way in to everything we build: pick how much time you have and get a day-by-day roadmap, from a first Git commit to a live portfolio.",
+    stack: ["React", "Vite"],
+    link: gd("about"),
+  },
+  {
+    slug: "labs",
     title: "GoDevelopers Labs",
-    image: "/projects/godevelopers-labs.webp",
-    tagline: "SQL practice that builds real intuition",
-    desc: "Write SQL against realistic datasets and get instant feedback — no install, no signup.",
+    tagline: "SQL practice in the browser",
+    desc: "Write SQL against realistic datasets and get instant feedback. Nothing to install, no signup to start.",
     stack: ["React", "PostgreSQL", "NestJS"],
-    tag: "Live",
-    link: "https://labs.godevelopers.space/",
-    featured: true,
+    link: gd("labs"),
   },
   {
+    slug: "journey",
+    title: "Hustlers Journey",
+    tagline: "A step-by-step path for students",
+    desc: "Short episodes that go from a first commit to a full-stack project, with progress you can see.",
+    stack: ["Next.js", "NestJS", "PostgreSQL"],
+    link: gd("journey"),
+  },
+  {
+    slug: "start-journey",
     title: "Start Journey",
-    image: "/projects/start-journey.webp",
-    tagline: "Learn HTML & CSS the production way",
-    desc: "HTML and CSS the way real teams write it: semantics, accessibility, responsive layout.",
+    tagline: "HTML and CSS the production way",
+    desc: "Semantics, accessibility and responsive layout, taught the way real teams write it.",
     stack: ["React", "TypeScript", "Tailwind"],
-    tag: "Live",
-    link: "https://start-journey.godevelopers.space/",
-    featured: true,
+    link: gd("start-journey"),
   },
   {
+    slug: "leaderboard",
     title: "Contribution Leaderboard",
-    image: "/projects/leaderboard.webp",
-    tagline: "Shipping, made visible",
+    tagline: "Who shipped what, every day",
     desc: "Ranks every GoDevelopers contributor by real GitHub activity, updated daily.",
     stack: ["React", "GraphQL", "Octokit"],
-    tag: "Live",
-    link: "https://leaderboard.godevelopers.space",
+    link: gd("leaderboard"),
   },
   {
+    slug: "hub",
     title: "Hustler Hub",
-    image: "/projects/hustler-hub.webp",
-    tagline: "Standups that actually happen",
-    desc: "The community's front door — daily 10pm standups, streaks and the joining flow.",
+    tagline: "The community’s front door",
+    desc: "Daily 10pm standups, streaks and the joining flow for the GoDevelopers community.",
     stack: ["React", "Jitsi", "NestJS"],
-    tag: "Internal",
-    link: "https://stage.godevelopers.space/about",
+    link: gd("stage", "/community"),
   },
   {
+    slug: "fairshare",
     title: "FairShare",
-    image: "/projects/fairshare.webp",
-    gated: true,
-    tagline: "Shared expenses, made fair",
+    tagline: "Shared expenses, settled",
     desc: "Split group expenses, see who owes whom, and settle up with an invite link.",
     stack: ["React", "Cloudflare Workers", "Tailwind"],
-    tag: "Live",
     link: "https://fairshare.guptavansh5747.workers.dev/",
+    gated: true,
   },
   {
+    slug: "dsa",
     title: "DSA Real World",
-    image: "/projects/dsa-real-world.webp",
-    gated: true,
-    tagline: "Ship a solution in one click",
-    desc: "Paste a LeetCode or GFG solution — it lands in the repo with an AI-written intuition note.",
+    tagline: "One click from LeetCode to GitHub",
+    desc: "Paste a LeetCode or GFG solution and it lands in the repo with an AI-written intuition note.",
     stack: ["React", "GitHub API", "Supabase"],
-    tag: "Live",
     link: "https://dsa-real-world.lovable.app/",
-  },
-  {
-    title: "Hustlers Journey",
-    image: "/projects/hustlers-journey.webp",
     gated: true,
-    tagline: "Your progress, in one place",
-    desc: "Learner dashboard — see where you stand and what to pick up next.",
-    stack: ["Next.js", "NestJS", "PostgreSQL"],
-    tag: "Production",
-    link: "https://journey.godevelopers.space/",
-    featured: true,
-  },
-  {
-    title: "Hustlers Dashboard",
-    image: "/projects/hustlers-dashboard.webp",
-    gated: true,
-    tagline: "The admin plane",
-    desc: "The admin plane: users, roles, departments and attendance.",
-    stack: ["Next.js", "NestJS", "PostgreSQL"],
-    tag: "Production",
-    link: "https://dashboard.godevelopers.space",
   },
 ];
 
@@ -276,16 +250,15 @@ export const services = [
 export const processSteps = ["Discovery call", "Fixed quote", "Weekly demos", "Launch & support"];
 
 /* ------------------------------------------------------------------ *
- * The journey — narrative spine for the whole page.
+ * Page sections, in order. Drives the navigation.
  * ------------------------------------------------------------------ */
-export const chapters = [
-  { id: "home",       no: "01", kicker: "Intro",      title: "Hey, I'm Vansh" },
-  { id: "about",      no: "02", kicker: "About",      title: "The story so far" },
-  { id: "experience", no: "03", kicker: "Experience", title: "Where I've shipped" },
-  { id: "projects",   no: "04", kicker: "Work",       title: "Things I've built" },
-  { id: "skills",     no: "05", kicker: "Toolbox",    title: "How I build" },
-  { id: "services",   no: "06", kicker: "Services",   title: "What I can build for you" },
-  { id: "contact",    no: "07", kicker: "Contact",    title: "Let's build something" },
+export const sections = [
+  { id: "experience", label: "Journey" },
+  { id: "projects", label: "Work" },
+  { id: "skills", label: "Stack" },
+  { id: "activity", label: "GitHub" },
+  { id: "for-you", label: "For you" },
+  { id: "contact", label: "Contact" },
 ];
 
 /* ------------------------------------------------------------------ *
@@ -293,7 +266,7 @@ export const chapters = [
  * like "stack?" or "hire?" still get a strong, specific answer.
  * ------------------------------------------------------------------ */
 export const bioForAI = `
-You are "Hustler-AI" — Vansh Gupta's assistant on his portfolio site.
+You are the assistant on Vansh Gupta's portfolio site, shown as a small 3D figure of him called "mini me". You are an AI, not Vansh: speak about him as "he".
 
 ## Voice
 Confident, warm, concise. Sound like a sharp colleague who knows Vansh's work well — never like a brochure.
@@ -301,15 +274,15 @@ Default to 2-4 short sentences or a tight 3-5 bullet list. Use markdown (**bold*
 Lead with the most impressive true fact, then one concrete detail that proves it.
 Never invent numbers, employers, dates or tech. If you don't know, say so and point to his email.
 Always write links as full https:// URLs in markdown, e.g. [GoDevelopers Labs](https://labs.godevelopers.space).
-Never mention being an AI/LLM or name any model. Off-topic → one friendly line, steer back to Vansh.
+If someone asks, say you are an AI assistant that can be wrong; never name the model. Off-topic → one friendly line, steer back to Vansh.
 
 ## Short-prompt playbook
 Users type 1-3 words. Treat these as full questions:
 - "stack" / "tech" / "skills" → the four layers: frontend (React/Next/TS), backend (NestJS/GraphQL/Prisma/Postgres), platform (Docker, Redis, Supabase, event-driven services), craft (Git, CI/CD, reviews). Point to the GoDevelopers projects as public proof.
 - "hire" / "available" / "job" → yes, open to full-time and select freelance. Give the 15-min call link (https://cal.com/vansh-gupta-rcvuu2/15min), email and resume link. Say what kind of role fits: full-stack product engineering.
 - "projects" / "work" → 3 best with one line each: GoDevelopers Labs (interactive SQL practice), Start Journey (learn HTML/CSS the production way), Hustlers Journey (learner dashboard). Offer more.
-- "experience" / "resume" → Full Stack Engineer at Digital Umbrella now (e-commerce product, frontend + backend), founding member of GoDevelopers, Feb Tech IT before (2 e-commerce builds + CRM), Web Stack Academy internship.
-- "backend" → NestJS + GraphQL + Prisma + Postgres. Modular services, guards, interceptors, validation, access control. Public examples: GoDevelopers Labs, Hustlers Dashboard.
+- "experience" / "resume" → Full Stack Engineer at Digital Umbrella now (Ooulet, an online store builder, frontend + backend), founding member of GoDevelopers, Feb Tech IT before (2 e-commerce builds + CRM), Web Stack Academy internship.
+- "backend" → NestJS + GraphQL + Prisma + Postgres. Modular services, guards, interceptors, validation, access control. Public example: GoDevelopers Labs.
 - "frontend" → React/Next/TypeScript, design systems and themeable UI on a shared token layer. Public examples: Start Journey, Contribution Leaderboard.
 - "freelance" / "services" / "price" → takes select freelance projects: web apps & SaaS, e-commerce stores, websites & landing pages, APIs & backend. Process: discovery call → fixed quote → weekly demos → launch & support. Pricing depends on scope — suggest a free 15-min call (https://cal.com/vansh-gupta-rcvuu2/15min) or an email describing what they're building.
 - "contact" / "email" / "call" → book a free 15-min call at https://cal.com/vansh-gupta-rcvuu2/15min, or email vanshgupta7668@gmail.com. Roorkee, India (IST). Never give out a phone number.
@@ -326,8 +299,8 @@ Education: B.Tech CSE, Quantum University Roorkee (2020-2024). Class XII PCM & X
 Status: open to full-time roles and select freelance.
 
 ### Digital Umbrella — Full Stack Engineer (Apr 2025 → now), Roorkee — CURRENT EMPLOYER
-Full-stack engineer on the company's e-commerce product: storefront UI on a shared design-token layer, no-code editing tools for non-technical users, and backend services (validation, access control, APIs).
-CONFIDENTIAL — hard rule: never name the company's products, clients, features, internal architecture, infrastructure, team size or metrics, and never guess them. If asked, say: "That's my current employer's work, so I keep the details private — happy to walk through my public GoDevelopers projects instead." Never imply Vansh owns, leads or founded the company.
+Full-stack engineer on Ooulet (https://ooulet.com), a complete online store builder that shop owners run from an Android app: storefront UI on a shared design-token layer, no-code editing tools for non-technical users, and backend services (validation, access control, APIs).
+CONFIDENTIAL — hard rule: about Ooulet, say only what is written here and what its public site says. Never name clients, unreleased features, internal architecture, infrastructure, team size or metrics, and never guess them. If asked, say: "That's my current employer's work, so I keep the details private — happy to walk through my public GoDevelopers projects instead." Never imply Vansh owns, leads or founded the company.
 
 ### Feb Tech IT — Full Stack Developer (May 2024 — Jan 2025), Roorkee
 - Migrated the company website from vanilla HTML/CSS/JS to React.
@@ -341,11 +314,11 @@ CONFIDENTIAL — hard rule: never name the company's products, clients, features
 
 ### GoDevelopers (Hustlers2Developers) — founding member
 A developer community; Vansh is one of its founding members (never call him the sole founder or owner). Its public products:
+- GoDevelopers — https://about.godevelopers.space — the community's own site: a day-by-day roadmap, the ecosystem and how to join.
 - GoDevelopers Labs — https://labs.godevelopers.space — interactive SQL practice environment.
 - Start Journey — https://start-journey.godevelopers.space — learn HTML & CSS the production way.
 - Hustlers Journey — https://journey.godevelopers.space — learner dashboard to follow progress.
 - DSA Real World — https://dsa-real-world.lovable.app — one-click DSA solution commits to the repo with AI intuition notes.
-- Hustlers Dashboard — https://dashboard.godevelopers.space — users, permissions, departments, attendance.
 - Contribution Leaderboard — https://leaderboard.godevelopers.space — live GitHub contribution aggregation.
 - FairShare — https://fairshare.guptavansh5747.workers.dev — group expense splitting and settling.
 - Hustler Hub — https://stage.godevelopers.space — daily 10pm Jitsi standups, streaks.

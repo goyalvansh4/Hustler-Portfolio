@@ -1,362 +1,152 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { EASE } from "@/lib/motion";
-import { Github, Linkedin, Mail, ArrowRight, ArrowDown, ArrowUpRight } from "lucide-react";
-import { profile, stats } from "@/data/profile";
-import { LocalTimeInline } from "./LocalTime";
-import { scrollToId } from "@/lib/smooth-scroll";
-import { HeroField } from "./hero-field/HeroField";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { HoppingBlink, type BlinkHandle } from "@/components/blink/HoppingBlink";
+import { fitText } from "@/lib/fit-text";
+import { prefersReducedMotion, watchVisibility } from "@/lib/motion";
+import { CTAS } from "@/data/cta";
+import { OOULET } from "@/data/site";
+import { Cta } from "./Cta";
+import { useVisitor } from "@/lib/visitor";
+import "@/styles/hero.css";
 
-const ROLES = [
-  "e-commerce products",
-  "design systems that scale",
-  "NestJS + GraphQL services",
-  "tools developers use daily",
+/* The name is the ground Blink walks on. `foot` is where his feet fit on each
+   letter, as a fraction of its width. */
+const LETTERS = [
+  { char: "V", foot: 0.16 },
+  { char: "A", foot: 0.5 },
+  { char: "N", foot: 0.2 },
+  { char: "S", foot: 0.52 },
+  { char: "H", foot: 0.2 },
 ];
+const START = 3;
+const CAP_GAP = 0.03; // space above the capitals inside the letter box, in em
+const IDLE_AFTER = 3600;
 
-const TICKER = [
-  "React", "TypeScript", "Next.js", "NestJS", "GraphQL", "Prisma",
-  "PostgreSQL", "Kafka", "OpenSearch", "Docker", "Redis", "Tailwind",
-];
+const NameStage = () => {
+  const stage = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLDivElement>(null);
+  const blink = useRef<BlinkHandle>(null);
+  const standing = useRef(START);
+  const next = useRef<number | null>(null);
+  const hopping = useRef(false);
+  const lastTouch = useRef(0);
+  const [lit, setLit] = useState<boolean[]>(() => LETTERS.map(() => false));
 
-const FRAMES = ["/avatar/stand.webp", "/avatar/walk.webp", "/avatar/code.webp"];
-
-/* Isolated so its ~20-40 state updates per second (one per keystroke of the
-   type/delete cycle) only re-render this small span — not the entire Hero.
-   Before this split, every keystroke re-rendered the stats row, ticker,
-   socials, CTAs and the "Vansh Gupta" heading along with it, continuously,
-   forever. That constant whole-section re-render (not a CLS-visible layout
-   shift, just React + Framer Motion re-evaluating everything on every
-   parent render) is what read as the page "jhatka" every couple seconds. */
-const Typewriter = () => {
-  const reduce = useReducedMotion();
-  const [text, setText] = useState("");
-  const [idx, setIdx] = useState(0);
-  const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    if (reduce) { setText(ROLES[0]); return; }
-    const word = ROLES[idx];
-    const t = setTimeout(() => {
-      if (!deleting) {
-        const next = word.slice(0, text.length + 1);
-        setText(next);
-        if (next === word) setTimeout(() => setDeleting(true), 1900);
-      } else {
-        const next = word.slice(0, text.length - 1);
-        setText(next);
-        if (!next) { setDeleting(false); setIdx((i) => (i + 1) % ROLES.length); }
-      }
-    }, deleting ? 32 : 62);
-    return () => clearTimeout(t);
-  }, [text, deleting, idx, reduce]);
-
-  return (
-    <span className="font-mono text-gradient t-0 sm:t-1">
-      {text}
-      <span className="text-primary animate-blink ml-0.5 font-normal">▌</span>
-    </span>
-  );
-};
-
-/* Same isolation for the avatar crossfade — its state lived in Hero too,
-   re-rendering the whole section every 6s for no reason. */
-const AvatarCrossfade = () => {
-  const reduce = useReducedMotion();
-  const [frame, setFrame] = useState(0);
-
-  useEffect(() => {
-    if (reduce) return;
-    const id = setInterval(() => setFrame((f) => (f + 1) % FRAMES.length), 6000);
-    return () => clearInterval(id);
-  }, [reduce]);
-
-  /* Preload every frame up front so the crossfade never lands on an
-     undecoded image — that stall is what reads as a flicker. */
-  useEffect(() => {
-    FRAMES.forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
+  const spotOn = useCallback((i: number) => {
+    const letter = row.current?.children[i] as HTMLElement | undefined;
+    if (!letter) return null;
+    const fontSize = parseFloat(getComputedStyle(letter).fontSize);
+    return { x: letter.offsetLeft + letter.offsetWidth * LETTERS[i].foot, y: letter.offsetTop + fontSize * CAP_GAP };
   }, []);
 
+  /* One hop at a time. A new target replaces whatever was queued, so he always
+     ends up where the pointer is now, not where it was. */
+  const hopTo = useCallback(async (i: number) => {
+    next.current = i;
+    if (hopping.current) return;
+    hopping.current = true;
+    while (next.current !== null && next.current !== standing.current) {
+      const target = next.current;
+      const spot = spotOn(target);
+      if (!spot || !blink.current) break;
+      await blink.current.hop(spot, {
+        onLand: () => {
+          const letter = row.current?.children[target] as HTMLElement | undefined;
+          letter?.animate(
+            [{ transform: "scaleY(1)" }, { transform: "scaleY(0.88)", offset: 0.22 }, { transform: "scaleY(1.035)", offset: 0.6 }, { transform: "scaleY(1)" }],
+            { duration: 420, easing: "ease-out" },
+          );
+          setLit((was) => (was[target] ? was : was.map((on, k) => on || k === target)));
+        },
+      });
+      standing.current = target;
+    }
+    next.current = null;
+    hopping.current = false;
+  }, [spotOn]);
+
+  useLayoutEffect(() => {
+    const settle = () => {
+      if (row.current) fitText(row.current);
+      const spot = spotOn(standing.current);
+      if (spot) blink.current?.place(spot);
+    };
+    settle();
+    const ro = new ResizeObserver(settle);
+    if (stage.current) ro.observe(stage.current);
+    document.fonts?.ready.then(settle);
+    return () => ro.disconnect();
+  }, [spotOn]);
+
+  /* Left alone, he wanders. */
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || prefersReducedMotion()) return;
+    let timer = 0;
+    const wander = () => {
+      if (el.closest("[inert]")) return; // still behind the intro
+      if (Date.now() - lastTouch.current > IDLE_AFTER && !hopping.current) {
+        if (Math.random() < 0.35) blink.current?.act("hello", 1500);
+        else hopTo((standing.current + 1 + Math.floor(Math.random() * (LETTERS.length - 1))) % LETTERS.length);
+      }
+    };
+    const unwatch = watchVisibility(el, (visible) => {
+      clearInterval(timer);
+      if (visible) timer = window.setInterval(wander, IDLE_AFTER);
+    });
+    return () => { clearInterval(timer); unwatch(); };
+  }, [hopTo]);
+
+  /* All five coloured in: a small celebration, then a clean slate. */
+  useEffect(() => {
+    if (!lit.every(Boolean)) return;
+    blink.current?.act("happy", 1600);
+    const t = setTimeout(() => setLit(LETTERS.map(() => false)), 2600);
+    return () => clearTimeout(t);
+  }, [lit]);
+
+  const nearest = (clientX: number) => {
+    const letters = [...(row.current?.children ?? [])];
+    const gaps = letters.map((el) => { const r = el.getBoundingClientRect(); return Math.abs(clientX - (r.left + r.width / 2)); });
+    return gaps.indexOf(Math.min(...gaps));
+  };
+  const follow = (e: PointerEvent) => {
+    lastTouch.current = Date.now();
+    const letter = nearest(e.clientX);
+    /* Tapping the letter he is on is tapping him. */
+    if (e.type === "pointerdown" && letter === standing.current && !hopping.current) { navigator.vibrate?.(10); blink.current?.act(Math.random() < 0.5 ? "happy" : "hello", 1500); return; }
+    if (e.pointerType === "mouse" || e.type === "pointerdown") hopTo(letter);
+  };
+
   return (
-    <AnimatePresence>
-      {FRAMES.map((src, i) =>
-        i === frame ? (
-          <motion.img
-            key={src}
-            src={src}
-            alt=""
-            aria-hidden
-            loading="eager"
-            decoding="async"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.5 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.1, ease: "easeInOut" }}
-            className="absolute inset-0 h-full w-full object-contain object-bottom-right select-none"
-            /* No blend mode — `screen` against a near-black page erased the
-               dark clothing entirely. Straight alpha keeps the figure read. */
-            style={{ filter: "blur(0.3px) grayscale(0.25)" }}
-          />
-        ) : null
-      )}
-    </AnimatePresence>
+    <div ref={stage} className="name-stage" onPointerMove={follow} onPointerDown={follow} aria-hidden>
+      <p className="name-stage__hint" data-done={lit.some(Boolean) || undefined}>
+        That’s mini me. <span className="can-hover">He follows your cursor.</span><span className="no-hover">Tap a letter, or tap him.</span>
+      </p>
+      <div ref={row} className="name-stage__row display" data-enter="letters">
+        {LETTERS.map(({ char }, i) => <span key={char} style={{ "--i": i } as CSSProperties} data-lit={lit[i] || undefined}>{char}</span>)}
+      </div>
+      <HoppingBlink ref={blink} />
+    </div>
   );
 };
 
 export const Hero = () => {
-  /* Used only to gate this one decorative keyframe — a media-query
-     subscription that essentially never changes value, so it doesn't
-     reintroduce the re-render churn the typewriter/avatar state caused. */
-  const reduce = useReducedMotion();
-
+  const { primary, second } = CTAS[useVisitor()?.role ?? "explorer"];
   return (
-    <section id="home" className="relative min-h-[100svh] flex flex-col overflow-hidden">
-      {/* ---------- Backdrop ---------- */}
-      <div className="absolute inset-0 z-[1] grid-bg pointer-events-none" />
-      <div className="noise z-[1]" />
-      {/* Opacity-only pulse — animating `scale` on a heavily-blurred element
-          this large forces re-rasterization every frame, which is what reads
-          as screen jitter on weaker mobile GPUs. Opacity is compositor-only. */}
-      <motion.div
-        className="absolute -top-56 right-[-10%] w-[620px] h-[620px] rounded-full bg-primary/[0.09] blur-[150px] pointer-events-none z-[1]"
-        style={{ willChange: "opacity" }}
-        animate={reduce ? {} : { opacity: [0.55, 1, 0.55] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <div className="absolute -bottom-56 -left-32 w-[560px] h-[560px] rounded-full bg-secondary/[0.07] blur-[150px] pointer-events-none z-[1]" />
-
-      {/* Particle wave — canvas on phones, three.js on desktop (lazy).
-          Masked so it rises out of the bottom edge instead of sitting
-          behind the copy. */}
-      <HeroField
-        className="absolute inset-x-0 bottom-0 h-[58%] sm:h-[62%] z-[1] opacity-70"
-      />
-
-      {/* Avatar — decorative. Anchored inside the same max-width as the copy so
-          it never strands itself against the bezel on ultrawide displays. */}
-      <div className="absolute inset-0 z-[2] hidden lg:block pointer-events-none">
-        <div className="relative mx-auto h-full w-full max-w-[78rem]">
-          {/* Explicit size on the wrapper — the images inside are now
-              `absolute inset-0` (for the crossfade) so they no longer give
-              this box its dimensions themselves. */}
-          <div
-            className="absolute right-0 bottom-0 xl:right-[-2%] h-[72vh] w-[36vw] max-w-[520px]"
-            style={{
-              maskImage: "radial-gradient(ellipse 76% 84% at 56% 48%, black 22%, transparent 70%)",
-              WebkitMaskImage: "radial-gradient(ellipse 76% 84% at 56% 48%, black 22%, transparent 70%)",
-            }}
-          >
-            <AvatarCrossfade />
-          </div>
+    <section id="home" className="hero" data-world="paper">
+      <div className="wrap hero__copy">
+        <h1 className="hero__title display" data-enter="rise">I’m Vansh Gupta. I{"\u00a0"}build web products end to end.</h1>
+        <p className="lead hero__lead" data-enter="rise">
+          Full stack engineer at Digital Umbrella, Roorkee. I work on{" "}
+          <a className="link" href={OOULET} target="_blank" rel="noreferrer">Ooulet</a>, a complete online store builder: the screen you tap,
+          the API behind it and the database under both.
+        </p>
+        <div className="hero__cta" data-enter="rise">
+          <Cta {...primary} />
+          <Cta {...second} quiet />
         </div>
       </div>
-
-      {/* ---------- Content ---------- */}
-      <div className="shell relative z-10 flex-1 flex items-center pt-28 pb-12 sm:pt-32">
-        <div className="w-full">
-          <motion.div
-            initial="hidden"
-            animate="show"
-            variants={{ show: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } } }}
-            className="max-w-[38rem]"
-          >
-            {/* Availability — factual, not a badge collection */}
-            <motion.div
-              variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.55, ease: EASE }}
-              className="pill-live"
-            >
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-70" />
-                <span className="relative h-1.5 w-1.5 rounded-full bg-primary" />
-              </span>
-              Open to work
-            </motion.div>
-
-            {/* Letters rise out of a clipped line one by one. The real
-                text lives in aria-label; the spans are presentational. */}
-            <motion.h1
-              aria-label={profile.name}
-              variants={{ show: { transition: { staggerChildren: 0.035 } } }}
-              className="mt-7 t-6 font-black leading-[0.94]"
-            >
-              {profile.name.split(" ").map((word, wi) => (
-                <span key={word} aria-hidden className="inline-block overflow-hidden pb-[0.08em] -mb-[0.08em] align-bottom">
-                  {word.split("").map((ch, ci) => (
-                    <motion.span
-                      key={ci}
-                      variants={{
-                        hidden: { y: "105%", opacity: 0 },
-                        show: { y: "0%", opacity: 1, transition: { duration: 0.9, ease: EASE } },
-                      }}
-                      className="inline-block will-change-transform"
-                    >
-                      {ch}
-                    </motion.span>
-                  ))}
-                  {wi === 0 && <span className="inline-block">&nbsp;</span>}
-                </span>
-              ))}
-            </motion.h1>
-
-            {/* Role line — the fixed prefix carries the identity, the typed
-                part carries the specifics.
-
-                The <br> is unconditional (not just at sm:+) so the typed
-                role always starts its own line regardless of length. With
-                the break only applying above sm:, a short typed word sat on
-                line 1 next to "building" while a long one wrapped it to
-                line 2 — the typed text itself jumped position every few
-                keystrokes even though the paragraph's total height (fixed
-                by min-height below) never changed. That per-keystroke text
-                jump, not a container resize, was the remaining shake. */}
-            <motion.p
-              variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.65, ease: EASE }}
-              className="mt-5 t-1 sm:t-2 font-semibold leading-snug min-h-[2.4em]"
-            >
-              <span className="text-foreground">Full stack engineer</span>
-              <span className="text-muted-faint"> building</span>
-              <br />
-              <Typewriter />
-            </motion.p>
-
-            <motion.p
-              variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.65, ease: EASE }}
-              className="mt-7 text-[15px] sm:text-base text-muted-foreground leading-[1.7] max-w-[34rem]"
-            >
-              Engineer at Digital Umbrella and a founding member of{" "}
-              <a
-                href="https://godevelopers.space"
-                target="_blank"
-                rel="noreferrer"
-                className="text-primary font-medium underline decoration-primary/30 underline-offset-4 hover:decoration-primary transition-colors"
-              >
-                GoDevelopers
-              </a>
-              . I own features from the UI down to the database.
-            </motion.p>
-
-            {/* Actions — exactly one primary. Resume is a quiet third tier. */}
-            <motion.div
-              variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.65, ease: EASE }}
-              className="mt-10 flex flex-wrap items-center gap-3"
-            >
-              <button
-                onClick={() => scrollToId("projects")}
-                className="btn btn-primary btn-lg"
-              >
-                View selected work
-                <ArrowRight size={16} className="arrow" />
-              </button>
-              <button
-                onClick={() => scrollToId("contact")}
-                className="btn btn-secondary btn-lg"
-              >
-                Get in touch
-              </button>
-              <a
-                href={profile.resumeUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-ghost btn-lg"
-              >
-                Resume
-                <ArrowUpRight size={14} className="arrow" />
-              </a>
-            </motion.div>
-
-            {/* Socials + location on one quiet line */}
-            <motion.div
-              variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.6, ease: EASE }}
-              className="mt-8 -ml-3 flex items-center gap-0"
-            >
-              {[
-                { href: profile.socials.github, Icon: Github, label: "GitHub" },
-                { href: profile.socials.linkedin, Icon: Linkedin, label: "LinkedIn" },
-                { href: `mailto:${profile.email}`, Icon: Mail, label: "Email" },
-              ].map(({ href, Icon, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target={href.startsWith("http") ? "_blank" : undefined}
-                  rel="noreferrer"
-                  aria-label={label}
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:text-primary hover:bg-surface-2/70 transition-colors duration-200"
-                >
-                  <Icon size={17} />
-                </a>
-              ))}
-              <span className="ml-2 min-w-0 truncate pl-4 border-l border-border text-[12.5px] text-muted-faint tnum">
-                Roorkee, India · <LocalTimeInline />
-              </span>
-            </motion.div>
-          </motion.div>
-
-          {/* Stats — 2×2 on mobile, 4-up from sm. Divider lines instead of
-              boxes: less visual noise, reads more editorial. */}
-          <motion.dl
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.5, ease: EASE }}
-            className="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-y-7 gap-x-4 max-w-3xl border-t border-border/70 pt-8"
-          >
-            {stats.map((s) => (
-              /* dt first in the DOM (valid <dl>, reads "Years shipping: 2+"),
-                 number first on screen via order. */
-              <div key={s.label} className="flex flex-col sm:border-l sm:border-border/70 sm:pl-5 first:sm:border-l-0 first:sm:pl-0">
-                <dt className="order-2 mt-2 text-[13px] font-medium text-foreground">{s.label}</dt>
-                <dd className="order-1 font-mono t-2 font-bold text-gradient tnum leading-none">{s.value}</dd>
-                <dd className="order-3 mt-0.5 hidden sm:block text-[11.5px] text-muted-faint leading-snug">{s.sub}</dd>
-              </div>
-            ))}
-          </motion.dl>
-        </div>
-      </div>
-
-      {/* ---------- Tech ticker: proof of the stack, in motion ---------- */}
-      <div className="relative z-10 border-y border-border/60 bg-surface-1/40 backdrop-blur-sm py-3.5">
-        <div className="marquee-mask overflow-hidden pause-on-hover">
-          <div className="flex w-max animate-marquee gap-8">
-            {[...TICKER, ...TICKER].map((t, i) => (
-              <span
-                key={`${t}-${i}`}
-                className="flex items-center gap-8 label text-muted-faint whitespace-nowrap"
-              >
-                {t}
-                <span className="h-1 w-1 rounded-full bg-primary/30" />
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Scroll cue — starts the journey */}
-      <motion.button
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4 }}
-        onClick={() => scrollToId("about")}
-        className="relative z-10 mx-auto mt-5 mb-7 flex min-h-[44px] flex-col items-center justify-center gap-2 px-4 group"
-        aria-label="Scroll to about"
-      >
-        <span className="label text-muted-faint group-hover:text-muted-foreground transition-colors">
-          Scroll
-        </span>
-        <motion.span
-          animate={reduce ? {} : { y: [0, 5, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-          className="text-primary/90 group-hover:text-primary transition-colors"
-        >
-          <ArrowDown size={14} />
-        </motion.span>
-      </motion.button>
+      <NameStage />
     </section>
   );
 };

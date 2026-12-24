@@ -1,0 +1,19 @@
+/* A swatch carries its own data-theme, so it shows that palette's real colours. */
+.swatch { display: block; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, var(--glow) 50%, var(--strong) 50%); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85); }
+
+.theme-button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: background-color 0.2s; }
+.theme-button .swatch { animation: swatch-in 0.45s var(--ease-spring); }
+.theme-button:active { background: rgb(255 255 255 / 0.14); }
+@media (hover: hover) { .theme-button:hover { background: rgb(255 255 255 / 0.14); } }
+@keyframes swatch-in { from { transform: scale(0.3) rotate(-120deg); } }
+
+.themes { display: flex; flex-wrap: wrap; align-items: center; margin-left: -10px; }
+.themes__pick { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.themes__pick .swatch { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.4); transition: transform 0.3s var(--ease-spring), box-shadow 0.2s; }
+.themes__pick[data-now] .swatch { transform: scale(1.12); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg); }
+@media (hover: hover) { .themes__pick:hover .swatch { transform: scale(1.12); } }
+.themes__daily { min-height: 44px; padding-inline: 10px; font-size: 1rem; color: var(--fg-2); }
+.themes__daily[aria-pressed="false"] { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
+
+/* The new palette spreads out from the tap. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

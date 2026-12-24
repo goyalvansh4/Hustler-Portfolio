@@ -1,222 +1,152 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { profile, chapters } from "@/data/profile";
-import { SectionHeader } from "./SectionHeader";
-import { fadeUp, reveal } from "@/lib/motion";
-import {
-  Github, Linkedin, Instagram, Mail, CalendarClock,
-  ArrowUpRight, Copy, Check, ArrowUp, Clock,
-} from "lucide-react";
-import { LocalTime } from "./LocalTime";
-import { scrollToId as scrollTo, scrollToTop } from "@/lib/smooth-scroll";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
+import { Check, Copy } from "lucide-react";
+import { HoppingBlink, type BlinkHandle } from "@/components/blink/HoppingBlink";
+import { useCopy } from "@/hooks/use-copy";
+import { useIndiaTime } from "@/hooks/use-india-time";
+import { profile } from "@/data/profile";
+import { fitText } from "@/lib/fit-text";
+import { scrollToId } from "@/lib/smooth-scroll";
+import { Cta } from "./Cta";
+import { ThemePicker } from "./ThemePicker";
+import { Title } from "./Title";
+import "@/styles/contact.css";
 
-export const Contact = () => {
-  const [copied, setCopied] = useState(false);
+const LINKS = [
+  { href: profile.socials.github, label: "GitHub" },
+  { href: profile.socials.linkedin, label: "LinkedIn" },
+  { href: profile.socials.instagram, label: "Instagram" },
+  { href: profile.resumeUrl, label: "Resume" },
+];
 
-  /* Copy-email is the small courtesy that makes a contact section feel
-     considered — most people want the address, not a mail client. */
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      /* clipboard blocked — the mailto link below still works */
+const LETTERS = [...profile.email];
+const START = LETTERS.findIndex((c) => /\d/.test(c)) + 1; // the digits make a level spot
+const TALL = /[bdfhklt\d@]/;
+const AWAKE_FOR = 5000;
+
+/* Same game as the hero, on smaller stones: he hops along the address to
+   whichever letter the pointer is over. At night he has to be woken up first. */
+const Mail = ({ asleep }: { asleep: boolean }) => {
+  const text = useRef<HTMLAnchorElement>(null);
+  const blink = useRef<BlinkHandle>(null);
+  const standing = useRef(START);
+  const next = useRef<number | null>(null);
+  const [stirred, setStirred] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const spotOn = useCallback((i: number) => {
+    const letter = text.current?.children[i] as HTMLElement | undefined;
+    if (!letter || !text.current) return null;
+    const em = parseFloat(getComputedStyle(letter).fontSize);
+    return {
+      x: letter.offsetLeft + letter.offsetWidth / 2,
+      y: letter.offsetTop + em * (TALL.test(LETTERS[i]) ? 0.12 : 0.27),
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const settle = () => {
+      if (text.current) fitText(text.current);
+      const spot = spotOn(standing.current);
+      if (spot) blink.current?.place(spot);
+    };
+    settle();
+    const ro = new ResizeObserver(settle);
+    if (text.current) ro.observe(text.current);
+    document.fonts?.ready.then(settle);
+    return () => ro.disconnect();
+  }, [spotOn]);
+
+  const follow = async (e: PointerEvent) => {
+    if (e.pointerType !== "mouse" && e.type !== "pointerdown") return;
+    setStirred(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setStirred(false), AWAKE_FOR);
+
+    const letters = [...(text.current?.children ?? [])];
+    const under = letters.findIndex((el) => e.clientX < el.getBoundingClientRect().right);
+    const target = under === -1 ? letters.length - 1 : under;
+    const waiting = next.current !== null;
+    next.current = target;
+    if (waiting) return;
+    while (next.current !== null && Math.abs(next.current - standing.current) > 1) {
+      const to: number = next.current;
+      const spot = spotOn(to);
+      if (!spot) break;
+      await blink.current?.hop(spot, {
+        onLand: () => letters[to]?.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(0.8)", offset: 0.25 }, { transform: "scaleY(1)" }], { duration: 320, easing: "ease-out" }),
+      });
+      standing.current = to;
     }
+    next.current = null;
   };
 
   return (
-    <section id="contact" className="section pb-0">
-      <div className="shell">
-        <SectionHeader
-          no="07"
-          kicker="Contact"
-          title="Let's build something"
-        />
+    <div className="mail" onPointerMove={follow} onPointerDown={follow}>
+      <a ref={text} className="mail__text display" data-enter="letters" href={`mailto:${profile.email}`} aria-label={`Email ${profile.email}`}>
+        {LETTERS.map((char, i) => <span key={i} style={{ "--i": i } as CSSProperties} aria-hidden>{char}</span>)}
+      </a>
+      <HoppingBlink ref={blink} rest={asleep && !stirred ? "sleep" : "idle"} />
+    </div>
+  );
+};
 
-        <motion.div
-          {...reveal}
-          variants={fadeUp}
-          className="mt-14 panel panel-lit relative overflow-hidden"
-        >
-          <div className="absolute -top-40 -right-32 h-80 w-80 rounded-full bg-primary/[0.09] blur-[120px] pointer-events-none" />
-          <div className="absolute -bottom-40 -left-32 h-80 w-80 rounded-full bg-secondary/[0.07] blur-[120px] pointer-events-none" />
+const Contact = () => {
+  const time = useIndiaTime();
+  const { copied, copy } = useCopy();
+  const hour = time === null ? 12 : Number(time.slice(0, 2));
+  const dark = hour < 6 || hour >= 19;
+  const asleep = hour < 8;
 
-          <div className="relative grid lg:grid-cols-5">
-            {/* Left: the ask + details */}
-            <div className="lg:col-span-3 p-7 sm:p-10 lg:p-12">
-              {/* The section title already asks; this line just says how. */}
-              <p className="t-1 font-semibold leading-snug text-foreground max-w-[30ch]">
-                Free 15-minute call, or an email.{" "}
-                <span className="text-muted-foreground font-normal">I reply within a day.</span>
-              </p>
+  const copyEmail = async () => {
+    if (!(await copy(profile.email))) window.location.href = `mailto:${profile.email}`;
+  };
+  const toTop = (e: MouseEvent) => { e.preventDefault(); scrollToId("home"); };
 
-              {/* One primary: the call. Clients and recruiters both convert
-                  faster on "pick a slot" than on a blank email. Email stays
-                  as the async alternative; copy is the quiet third tier. */}
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <a
-                  href={profile.callUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-primary btn-lg"
-                >
-                  <CalendarClock size={16} />
-                  Book a 15-min call
-                  <ArrowUpRight size={15} className="arrow" />
-                </a>
-                <a
-                  href={`mailto:${profile.email}?subject=${encodeURIComponent("Project enquiry")}`}
-                  className="btn btn-secondary btn-lg"
-                >
-                  <Mail size={15} />
-                  Email me
-                </a>
-                <button onClick={copyEmail} className="btn btn-ghost btn-lg" aria-live="polite">
-                  {copied ? <Check size={14} className="text-primary" /> : <Copy size={14} />}
-                  {copied ? "Copied" : "Copy address"}
-                </button>
-              </div>
-
-              <dl className="mt-10 pt-8 border-t border-border/60 grid sm:grid-cols-2 gap-x-6 gap-y-5">
-                {[
-                  { Icon: Mail,   label: "Email",    value: profile.email, href: `mailto:${profile.email}` },
-                ].map(({ Icon, label, value, href }) => (
-                  <div key={label}>
-                    <dt className="flex items-center gap-2 label text-muted-faint">
-                      <Icon size={11} className="text-primary/90" />
-                      {label}
-                    </dt>
-                    {href ? (
-                      <dd className="mt-1.5">
-                        <a
-                          href={href}
-                          {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-                          className="inline-block py-3.5 -my-3.5 text-[14px] text-foreground/90 hover:text-primary transition-colors break-all"
-                        >
-                          {value}
-                        </a>
-                      </dd>
-                    ) : (
-                      <dd className="mt-1.5 text-[14px] text-foreground/90">{value}</dd>
-                    )}
-                  </div>
-                ))}
-
-                {/* Live clock rather than a static offset — tells you
-                    whether now is a sane time to call. */}
-                <div>
-                  <dt className="flex items-center gap-2 label text-muted-faint">
-                    <Clock size={11} className="text-primary/90" />
-                    Roorkee, India
-                  </dt>
-                  <dd className="mt-1.5 text-[14px]">
-                    <LocalTime />
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            {/* Right: socials + resume. Separated by a real divider so it
-                reads as a distinct panel, not leftover space. */}
-            <div className="lg:col-span-2 p-7 sm:p-10 lg:p-12 border-t lg:border-t-0 lg:border-l border-border/60 flex flex-col">
-              <p className="kicker">Elsewhere</p>
-
-              <div className="mt-6 space-y-2.5">
-                {[
-                  { href: profile.socials.github,    Icon: Github,    label: "GitHub",    handle: "goyalvansh4" },
-                  { href: profile.socials.linkedin,  Icon: Linkedin,  label: "LinkedIn",  handle: "vansh-gupta" },
-                  { href: profile.socials.instagram, Icon: Instagram, label: "Instagram", handle: "guptavansh_11" },
-                ].map(({ href, Icon, label, handle }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group flex items-center gap-3.5 rounded-xl border border-border/70 bg-surface-2/40 p-3.5 transition-all duration-300 hover:border-primary/35 hover:bg-primary/[0.05]"
-                  >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-border/70 bg-surface-3/60 text-muted-foreground transition-colors duration-300 group-hover:border-primary/30 group-hover:text-primary">
-                      <Icon size={15} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[13.5px] font-semibold text-foreground/90">{label}</span>
-                      <span className="block font-mono text-[11px] text-muted-faint truncate">
-                        {handle}
-                      </span>
-                    </span>
-                    <ArrowUpRight
-                      size={14}
-                      className="shrink-0 text-muted-faint transition-all duration-300 group-hover:text-primary group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    />
-                  </a>
-                ))}
-              </div>
-
-              <div className="mt-auto pt-8">
-                <a
-                  href={profile.resumeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-secondary btn-lg w-full"
-                >
-                  Download resume
-                  <ArrowUpRight size={14} className="arrow" />
-                </a>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* ---------- Footer: closes the journey ---------- */}
-      <footer className="mt-20 border-t border-border/60">
-        {/* Extra bottom room on mobile so the floating assistant button
-            never sits on top of the last line. */}
-        <div className="shell pt-12 pb-28 sm:pb-12">
-          <div className="flex flex-col gap-10 md:flex-row md:justify-between">
-            <div className="max-w-xs">
-              <p className="font-mono text-sm font-semibold">
-                <span className="text-gradient">vansh</span>
-                <span className="text-muted-faint">.dev</span>
-              </p>
-            </div>
-
-            {/* Sitemap doubles as a recap of the chapters */}
-            <nav className="flex flex-col gap-3" aria-label="Footer">
-              <p className="label text-muted-faint">
-                The journey
-              </p>
-              <div className="grid grid-cols-2 gap-x-8 sm:gap-y-2">
-                {chapters.map((c) => (
-                  <button
-                    key={c.id}
-                    onClick={() => scrollTo(c.id)}
-                    className="group flex min-h-[44px] sm:min-h-0 items-center gap-2 text-left text-[13.5px] text-muted-foreground hover:text-primary transition-colors"
-                  >
-                    <span className="font-mono text-[11px] text-muted-faint tnum group-hover:text-primary/90 transition-colors">
-                      {c.no}
-                    </span>
-                    {c.kicker}
-                  </button>
-                ))}
-              </div>
-            </nav>
-          </div>
-
-          <div className="mt-12 pt-7 border-t border-border/50 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[12px] text-muted-faint">
-              © {new Date().getFullYear()} Vansh Gupta
-            </p>
-            <button
-              onClick={scrollToTop}
-              className="group inline-flex min-h-[44px] sm:min-h-0 items-center gap-2 self-start label text-muted-faint hover:text-primary transition-colors"
-            >
-              Back to top
-              <ArrowUp size={12} className="transition-transform duration-300 group-hover:-translate-y-0.5" />
+  return (
+    <>
+      <section id="contact" className="contact" data-world={dark ? "deep" : "clay"}>
+        <div className="wrap">
+          <Title>Let’s build it.</Title>
+          <p className="lead" data-enter="rise">
+            I reply within a day.{" "}
+            {time === null
+              ? "Roorkee, India (UTC+5:30)."
+              : asleep
+                ? `It’s ${time} in Roorkee, so I’m probably asleep, like him.`
+                : `It’s ${time} in Roorkee, so I’m probably at my desk.`}
+          </p>
+          <div className="contact__actions" data-enter="rise">
+            <Cta label="Book a call" href={profile.callUrl} />
+            <button className="btn btn--quiet" onClick={copyEmail} aria-live="polite">
+              {copied ? "Copied" : "Copy email"}
+              {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
             </button>
+          </div>
+          <Mail asleep={asleep} />
+        </div>
+      </section>
+
+      <footer className="foot" data-world="ink">
+        <div className="wrap">
+          <nav aria-label="Elsewhere">
+            {LINKS.map(({ href, label }) => (
+              <a key={label} className="link" href={href} target="_blank" rel="noreferrer">
+                {label}<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ))}
+          </nav>
+          <ThemePicker />
+          <p>Mini me is a 3D model, made with code like everything else here.</p>
+          <div className="foot__more">
+            <a className="link" href="#home" onClick={toTop}>Back to top</a>
+            {/* A real navigation: the address without a #section starts the intro. */}
+            <a className="link" href="/">Replay the intro</a>
           </div>
         </div>
       </footer>
-    </section>
+    </>
   );
 };
+
+export default Contact;

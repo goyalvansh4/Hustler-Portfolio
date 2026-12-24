@@ -1,5 +1,6 @@
 import { motion, type Variants } from "framer-motion";
-import { EASE } from "@/lib/motion";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 /* Hand-drawn service icons. Strokes draw themselves in when the parent
    card reveals ("show"), and redraw when the card is hovered or tapped

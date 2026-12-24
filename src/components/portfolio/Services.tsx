@@ -1,68 +1,28 @@
-import { motion, type Variants } from "framer-motion";
-import { ChevronRight } from "lucide-react";
 import { services, processSteps } from "@/data/profile";
-import { fadeUp, reveal, spring, stagger } from "@/lib/motion";
 import { SectionHeader } from "./SectionHeader";
-import { AppIcon, BagIcon, GlobeIcon, ServerIcon } from "./AnimatedIcons";
 
-const ICONS = { product: AppIcon, commerce: BagIcon, sites: GlobeIcon, backend: ServerIcon } as const;
-
-/* "hover" is a label rather than an inline object so it propagates to
-   the animated icon inside. whileTap reuses it — on phones a tap gives
-   the same lift + redraw a cursor gets on desktop. */
-const card: Variants = { ...fadeUp, hover: { y: -4, transition: spring } };
-
-/* Compact by design: sits directly above Contact as a quick "here's
-   what I take on" before the ask. No bottom padding — Contact's own
-   top padding provides the gap. */
 export const Services = () => (
-  <section id="services" className="section pb-0 sm:pb-0 lg:pb-0">
-    <div className="shell">
-      <SectionHeader
-        no="06"
-        kicker="Services"
-        title="What I can build for you"
-      />
-
-      {/* 2-up on phones, 4-up on desktop — short cards, one line each */}
-      <motion.div {...reveal} variants={stagger(0.07)} className="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {services.map((s) => {
-          const Icon = ICONS[s.id as keyof typeof ICONS];
-          return (
-            <motion.article
-              key={s.id}
-              variants={card}
-              whileHover="hover"
-              whileTap="hover"
-              className="group panel panel-lit glow-border relative overflow-hidden p-4 sm:p-5"
-            >
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-primary/25 bg-primary/[0.07] text-primary transition-all duration-500 ease-out-expo group-hover:bg-primary/[0.14] group-hover:-rotate-3">
-                <Icon />
-              </span>
-              <h3 className="mt-4 text-[14px] sm:text-[15px] font-bold leading-snug">{s.title}</h3>
-              <p className="mt-1.5 hidden sm:block text-[13px] text-muted-foreground leading-relaxed">{s.body}</p>
-            </motion.article>
-          );
-        })}
-      </motion.div>
-
-      {/* Process as a single quiet line — enough to signal "there's a
-          plan", without a whole block for it. */}
-      <motion.ol
-        {...reveal}
-        variants={stagger(0.06)}
-        className="mt-6 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[12.5px] text-muted-foreground"
-      >
-        {processSteps.map((step, i) => (
-          <motion.li key={step} variants={fadeUp} className="flex items-center gap-1.5">
-            <span className="chip font-sans text-[12.5px]">
-              <span className="text-primary/90 tnum">{String(i + 1).padStart(2, "0")}</span>
+  <section id="services" className="section">
+    <div className="shell grid gap-12 lg:grid-cols-12 lg:gap-10">
+      <div className="lg:col-span-5">
+        <SectionHeader title="Freelance" lead="I take on a few projects alongside my job. This is what I'm good for." />
+        <ol className="mt-10 space-y-2.5 text-base">
+          {processSteps.map((step, i) => (
+            <li key={step} className="flex gap-4">
+              <span className="w-4 font-semibold tabular-nums text-primary">{i + 1}</span>
               {step}
-            </span>
-            {i < processSteps.length - 1 && <ChevronRight size={12} className="text-muted-faint" />}
-          </motion.li>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <dl className="grid content-start gap-x-10 gap-y-10 sm:grid-cols-2 lg:col-span-7 lg:pt-2">
+        {services.map((s) => (
+          <div key={s.id}>
+            <dt className="t-2 font-bold leading-tight tracking-[-0.02em]">{s.title}</dt>
+            <dd className="mt-2.5 text-base leading-relaxed text-muted-foreground">{s.body}</dd>
+          </div>
         ))}
-      </motion.ol>
+      </dl>
     </div>
   </section>
 );

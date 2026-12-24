@@ -1,163 +1,136 @@
-import { useMemo, useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
-import { fadeUp, reveal } from "@/lib/motion";
-import activity from "@/data/github-activity.json";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { Blink, type Mood } from "@/components/blink/Blink";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { approach, clamp, frameLoop, prefersReducedMotion } from "@/lib/motion";
+import { LENS, monthSpans, ridgePath, ridgeTop, toBars, toHeights, when, type Bar } from "@/lib/ridge";
 import { profile } from "@/data/profile";
-import { ArrowUpRight } from "lucide-react";
-import { cn } from "@/lib/utils";
+/* A committed snapshot (npm run sync:github), so visitors never call GitHub. */
+import activity from "@/data/github-activity.json";
+import { Title } from "./Title";
+import "@/styles/ridge.css";
 
-/* "Consistency" is the one claim every portfolio makes and almost none
-   prove. This one shows the receipts: a year of real GitHub activity from
-   a committed snapshot (scripts/sync-github-activity.mjs), not a widget
-   that calls GitHub from the visitor's browser. */
+const number = new Intl.NumberFormat("en-IN");
+const contributions = (n: number) => (n === 0 ? "Day off" : `${number.format(n)} ${n === 1 ? "contribution" : "contributions"}`);
 
-const DAY = 86_400_000;
-const MOBILE_WEEKS = 26; // half a year on phones keeps cells tappable
+const Ridge = ({ bars, index, onIndex }: { bars: Bar[]; index: number; onIndex: (i: number) => void }) => {
+  const box = useRef<HTMLDivElement>(null);
+  const runner = useRef<HTMLDivElement>(null);
+  const paths = useRef<SVGGElement>(null);
+  const target = useRef(index);
+  const wake = useRef<() => void>(() => {});
+  const [mood, setMood] = useState<Mood>("idle");
+  const heights = useMemo(() => toHeights(bars), [bars]);
+  const months = bars[bars.length - 1].month + 1;
+  const [start] = useState(() => ({ "--x": ((index + 0.5) / bars.length) * 100, "--y": ridgeTop(heights[index]) }) as CSSProperties);
 
-const fmtDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const fmtMonth = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
-const nf = new Intl.NumberFormat("en-IN");
+  /* Blink chases the chosen bar and the ridge swells under him as he passes. */
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !runner.current || !paths.current) return;
+    const still = prefersReducedMotion();
+    let x = target.current;
+    let y = heights[x];
+    let lift = 0;
+    let dashing = false;
+    const spans = monthSpans(bars);
+    const swollen: boolean[] = [];
 
-type Cell = { date: Date; count: number; level: number } | null;
+    const loop = frameLoop(el, (dt) => {
+      const goal = target.current;
+      const was = x;
+      x = still ? goal : approach(x, goal, 7, dt);
+      y = still ? heights[goal] : approach(y, heights[Math.round(clamp(x, 0, bars.length - 1))], 10, dt);
+      const speed = (x - was) / Math.max(dt, 0.001) / bars.length; // chart widths per second
+      const moving = Math.abs(goal - x) > 0.25;
+      lift = still ? 0 : approach(lift, moving ? 13 : 5, 6, dt);
 
-/* Levels from the data's own quartiles, so the scale stays meaningful
-   whether a busy day is 8 contributions or 80. */
-const useWeeks = () =>
-  useMemo(() => {
-    const start = new Date(`${activity.from}T00:00:00Z`);
-    const nonZero = activity.counts.filter((c) => c > 0).sort((a, b) => a - b);
-    const q = (p: number) => nonZero[Math.floor((nonZero.length - 1) * p)] ?? 1;
-    const cuts = [q(0.25), q(0.5), q(0.75)];
-    const levelOf = (c: number) => (c === 0 ? 0 : c <= cuts[0] ? 1 : c <= cuts[1] ? 2 : c <= cuts[2] ? 3 : 4);
+      const { style, dataset } = runner.current!;
+      style.setProperty("--x", `${((x + 0.5) / bars.length) * 100}`);
+      style.setProperty("--y", `${ridgeTop(y) - lift - (moving && !still ? 4 : 0)}`);
+      style.setProperty("--tilt", `${clamp(speed * 26, -16, 16)}deg`);
+      if (Math.abs(speed) > 0.02) dataset.facing = speed < 0 ? "left" : "right";
+      const over = (m: number) => { const [a, z] = spans[m]; return x > a - LENS && x < z + LENS; };
+      [...paths.current!.children].forEach((path, m) => {
+        const now = over(m);
+        if (now || swollen[m]) path.setAttribute("d", ridgePath(bars, heights, m, x, lift));
+        swollen[m] = now;
+      });
 
-    /* Pad the first week so rows line up with weekdays (Sun = row 0). */
-    const cells: Cell[] = Array.from({ length: start.getUTCDay() }, () => null);
-    activity.counts.forEach((count, i) => {
-      cells.push({ date: new Date(start.getTime() + i * DAY), count, level: levelOf(count) });
+      if (moving !== dashing) { dashing = moving; setMood(moving && !still ? "dash" : "idle"); }
+      return moving || Math.abs(lift - 5) > 0.05;
     });
-    const weeks: Cell[][] = [];
-    for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
-    return weeks;
-  }, []);
+    wake.current = loop.wake;
+    return loop.stop;
+  }, [bars, heights]);
 
-const LEVEL_CLASS = [
-  "bg-surface-3",
-  "bg-primary/25",
-  "bg-primary/45",
-  "bg-primary/70",
-  "bg-primary",
-];
+  useEffect(() => { target.current = index; wake.current(); }, [index]);
 
-export const Activity = () => {
-  const weeks = useWeeks();
-  const gridRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(gridRef, { once: true, amount: 0.3 });
-  const [hover, setHover] = useState<{ date: Date; count: number } | null>(null);
-
-  /* One delegated handler instead of 370 — pointerover covers mouse,
-     pen and touch (a tap lights the cell under the finger). */
-  const onPointerOver = (e: React.PointerEvent) => {
-    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-i]");
-    if (!el) return;
-    const [w, d] = el.dataset.i!.split("-").map(Number);
-    const cell = weeks[w]?.[d];
-    if (cell) setHover({ date: cell.date, count: cell.count });
+  const onHover = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    onIndex(clamp(Math.floor(((e.clientX - r.left) / r.width) * bars.length), 0, bars.length - 1));
   };
 
   return (
-    <motion.div {...reveal} variants={fadeUp} className="mt-5 lg:mt-6 panel panel-lit p-6 sm:p-9">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="kicker">Proof of work</p>
-          <h3 className="mt-3 t-2 font-bold leading-tight">
-            Consistency, <span className="text-gradient">not bursts.</span>
-          </h3>
-        </div>
-        <a
-          href={profile.socials.github}
-          target="_blank"
-          rel="noreferrer"
-          className="group inline-flex items-center gap-1.5 self-start sm:self-auto font-mono text-[12px] text-muted-foreground hover:text-primary transition-colors min-h-[44px]"
-        >
-          github.com/{activity.login}
-          <ArrowUpRight size={13} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-        </a>
-      </div>
-
-      {/* Hero already carries the totals; here only what's new. */}
-      <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[14px] text-muted-foreground tnum">
-        <span className="whitespace-nowrap"><b className="font-semibold text-foreground">{activity.longestStreak}-day</b> longest streak</span>
-        <span className="whitespace-nowrap"><b className="font-semibold text-foreground">{activity.reposContributedTo}</b> repos</span>
-        <span className="whitespace-nowrap">mostly private work</span>
-      </p>
-
-      {/* Heatmap. role="img" + label gives screen readers the summary;
-          the 370 cells themselves are decorative. */}
-      <div className="mt-6 overflow-hidden">
-        <div
-          ref={gridRef}
-          role="img"
-          aria-label={`${nf.format(activity.total)} GitHub contributions between ${activity.from} and ${activity.to}, active on ${activity.activeDays} of ${activity.totalDays} days.`}
-          onPointerOver={onPointerOver}
-          onPointerLeave={() => setHover(null)}
-          className="flex gap-[3px] sm:gap-[3px] select-none"
-        >
-          {weeks.map((week, w) => {
-            const first = week.find(Boolean);
-            const showMonth = first && first.date.getUTCDate() <= 7;
-            return (
-              <div
-                key={w}
-                className={cn(
-                  "flex flex-1 flex-col gap-[3px] min-w-0",
-                  w < weeks.length - MOBILE_WEEKS && "hidden sm:flex"
-                )}
-              >
-                <span className="h-4 text-[11px] font-medium leading-none text-muted-faint whitespace-nowrap" aria-hidden>
-                  {showMonth ? fmtMonth.format(first!.date) : ""}
-                </span>
-                {Array.from({ length: 7 }, (_, d) => {
-                  const cell = week[d];
-                  return (
-                    <span
-                      key={d}
-                      data-i={cell ? `${w}-${d}` : undefined}
-                      aria-hidden
-                      className={cn(
-                        "block aspect-square w-full rounded-[2px] transition-[opacity,transform] duration-500 ease-out",
-                        cell ? LEVEL_CLASS[cell.level] : "bg-transparent",
-                        cell && "hover:ring-1 hover:ring-foreground/60",
-                        inView ? "opacity-100 scale-100" : "opacity-0 scale-50"
-                      )}
-                      style={{ transitionDelay: inView ? `${Math.min(w * 14, 700)}ms` : "0ms" }}
-                    />
-                  );
-                })}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[12.5px] text-muted-faint min-h-[1.25rem] tnum" aria-live="off">
-          {hover ? (
-            <>
-              <span className="text-foreground tnum">{hover.count}</span>{" "}
-              contribution{hover.count === 1 ? "" : "s"} · {fmtDay.format(hover.date)}
-            </>
-          ) : (
-            <>Tap or hover a day · synced {fmtDay.format(new Date(`${activity.syncedAt}T00:00:00Z`))}</>
-          )}
-        </p>
-        <div className="flex items-center gap-1.5 text-[12px] text-muted-faint" aria-hidden>
-          Less
-          {LEVEL_CLASS.map((c) => (
-            <span key={c} className={cn("h-2.5 w-2.5 rounded-[2px]", c)} />
+    <div ref={box} className="ridge" data-enter="draw" style={{ "--bars": bars.length } as CSSProperties} onPointerMove={onHover}>
+      <svg viewBox={`0 0 ${bars.length} 100`} preserveAspectRatio="none" className="ridge__bars" aria-hidden>
+        <g ref={paths}>
+          {Array.from({ length: months }, (_, m) => (
+            <path key={m} d={ridgePath(bars, heights, m)} data-on={m === bars[index].month || undefined} />
           ))}
-          More
-        </div>
-      </div>
-    </motion.div>
+        </g>
+      </svg>
+      <div ref={runner} className="ridge__blink" style={start}><div><Blink mood={mood} /></div></div>
+      <input
+        type="range"
+        min={0}
+        max={bars.length - 1}
+        value={index}
+        onChange={(e) => onIndex(Number(e.target.value))}
+        aria-label="Pick a day in the last year"
+        aria-valuetext={`${contributions(bars[index].count)}, ${when(bars[index])}`}
+      />
+    </div>
   );
 };
+
+const Activity = () => {
+  /* A phone has fewer pixels than a year has days, so it gets weeks. */
+  const daily = useMediaQuery("(min-width: 820px)");
+  const bars = useMemo(() => toBars(activity.from, activity.counts, daily ? 1 : 7), [daily]);
+  const best = useMemo(() => bars.reduce((top, b, i) => (b.count > bars[top].count ? i : top), 0), [bars]);
+  const [picked, setPicked] = useState<{ of: Bar[]; index: number } | null>(null);
+  const index = picked?.of === bars ? picked.index : best;
+  const bar = bars[index];
+
+  return (
+    <section id="activity" className="year-ridge" data-world="deep">
+      <div className="wrap year-ridge__top">
+        <header>
+          <Title>{`${activity.activeDays} days out of ${activity.totalDays}.`}</Title>
+          <p className="lead" data-enter="rise">
+            A year of commits, reviews and pull requests on <a className="link" href={profile.socials.github} target="_blank" rel="noreferrer">GitHub</a>.
+            {" "}<span className="can-hover">Move along the ridge and mini me skates to that day.</span>
+            <span className="no-hover">Drag along the ridge and mini me skates to that week.</span>
+          </p>
+        </header>
+        <div className="year-ridge__day" data-enter="rise" aria-hidden>
+          <p className="year-ridge__count display">{contributions(bar.count)}</p>
+          <p className="year-ridge__date">{when(bar)}{index === best && !picked && ", my busiest"}</p>
+        </div>
+      </div>
+
+      <Ridge key={bars.length} bars={bars} index={index} onIndex={(i) => setPicked({ of: bars, index: i })} />
+
+      <div className="ridge__facts" data-world="ink">
+        <dl className="wrap">
+          <div data-enter="rise"><dt>contributions in a year</dt><dd className="display">{number.format(activity.total)}</dd></div>
+          <div data-enter="rise"><dt>days in a row, at best</dt><dd className="display">{activity.longestStreak}</dd></div>
+          <div data-enter="rise"><dt>repositories, mostly private</dt><dd className="display">{activity.reposContributedTo}</dd></div>
+        </dl>
+      </div>
+    </section>
+  );
+};
+
+export default Activity;

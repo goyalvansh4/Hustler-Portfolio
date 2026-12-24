@@ -1,184 +1,142 @@
-/* Fonts load from index.html (<link>, not @import — an @import waits for
-   this whole stylesheet first). Both are variable fonts with the full
-   weight range: JetBrains Mono used to stop at 600, so every bold mono
-   number was faux-bolded by the browser — the smeared, not-crisp look. */
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ==================================================================
-   DESIGN TOKENS
-   One palette, one scale, one set of easings. Every section pulls
-   from here — that consistency is the whole point.
-   ================================================================== */
-
-@layer base {
-  :root {
-    /* --- Surfaces: 5 steps, each a deliberate elevation --- */
-    --bg:            222 26% 4%;      /* page */
-    --surface-1:     222 22% 6.5%;    /* raised card */
-    --surface-2:     222 20% 9%;      /* card hover / inset */
-    --surface-3:     222 18% 12%;     /* chips, inputs */
-
-    --background: var(--bg);
-    --foreground: 210 20% 94%;
-
-    --card: 222 22% 6.5%;
-    --card-foreground: 210 20% 94%;
-
-    --popover: 222 24% 5.5%;
-    --popover-foreground: 210 20% 94%;
-
-    /* --- Accent: amber. Used sparingly — that's what makes it read
-           as expensive rather than loud. --- */
-    --primary: 38 94% 58%;
-    --primary-foreground: 30 40% 6%;
-    --primary-glow: 40 96% 68%;
-    --primary-dim: 38 60% 46%;
-
-    /* --- Support: cool slate-blue, for contrast against amber --- */
-    --secondary: 214 60% 62%;
-    --secondary-foreground: 214 20% 97%;
-
-    --accent: 12 76% 60%;
-    --accent-foreground: 0 0% 100%;
-
-    --muted: 222 18% 11%;
-    --muted-foreground: 216 12% 66%;
-    /* Secondary metadata (dates, URLs, counters). Calibrated to ~5:1 on
-       every surface — the floor for small text. Never fade text with
-       /opacity; fade it with this token. */
-    --faint-foreground: 216 10% 56%;
-
-    --destructive: 0 78% 58%;
-    --destructive-foreground: 0 0% 100%;
-
-    /* --- Lines: 3 weights only --- */
-    --border:        222 16% 15%;
-    --border-strong: 222 16% 22%;
-    --border-subtle: 222 16% 11%;
-
-    --input: 222 18% 11%;
-    --ring: 38 94% 58%;
-
-    /* --- Radius scale --- */
-    --radius:    0.875rem;
-    --radius-sm: 0.5rem;
-    --radius-lg: 1.25rem;
-    --radius-xl: 1.75rem;
-
-    /* --- Type: fluid, locked to a single ratio --- */
-    --step--1: clamp(0.78rem, 0.76rem + 0.1vw,  0.84rem);
-    --step-0:  clamp(0.94rem, 0.91rem + 0.15vw, 1rem);
-    --step-1:  clamp(1.06rem, 1rem + 0.3vw,     1.19rem);
-    --step-2:  clamp(1.3rem,  1.18rem + 0.6vw,  1.6rem);
-    --step-3:  clamp(1.6rem,  1.38rem + 1.1vw,  2.15rem);
-    --step-4:  clamp(2rem,    1.6rem + 2vw,     2.9rem);
-    --step-5:  clamp(2.4rem,  1.75rem + 3.2vw,  3.9rem);
-    --step-6:  clamp(2.9rem,  1.8rem + 5vw,     5.2rem);
-
-    /* --- Gradients --- */
-    --gradient-primary: linear-gradient(135deg, hsl(38 94% 58%), hsl(24 88% 56%));
-    --gradient-text: linear-gradient(120deg, hsl(40 96% 70%) 0%, hsl(36 94% 58%) 45%, hsl(18 82% 58%) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(214 60% 62%), hsl(38 94% 58%));
-    --gradient-hero:
-      radial-gradient(ellipse 80% 50% at 72% -5%,  hsl(38 80% 22% / 0.20) 0%, transparent 60%),
-      radial-gradient(ellipse 70% 50% at 8% 100%,  hsl(214 55% 22% / 0.16) 0%, transparent 60%),
-      hsl(var(--bg));
-    --gradient-card: linear-gradient(160deg, hsl(222 22% 8.5% / 0.92), hsl(222 24% 5.5% / 0.92));
-    --gradient-line: linear-gradient(to bottom, transparent, hsl(var(--primary) / 0.55), transparent);
-
-    /* --- Elevation: shadow implies height, glow implies energy --- */
-    --shadow-sm:   0 1px 2px  hsl(222 40% 0% / 0.4);
-    --shadow-md:   0 6px 20px -6px hsl(222 40% 0% / 0.55);
-    --shadow-lg:   0 18px 50px -14px hsl(222 40% 0% / 0.7);
-    --shadow-xl:   0 36px 90px -24px hsl(222 40% 0% / 0.8);
-    --shadow-card: var(--shadow-lg);
-
-    /* Crisp, not hazy: a top highlight, a tight contact shadow and a
-       short amber lift. The old 32–48px blur read as a smudge. */
-    --glow-primary:    inset 0 1px 0 hsl(0 0% 100% / 0.28), 0 1px 2px hsl(222 40% 0% / 0.5), 0 6px 16px -8px hsl(var(--primary) / 0.6);
-    --glow-primary-lg: inset 0 1px 0 hsl(0 0% 100% / 0.32), 0 2px 4px hsl(222 40% 0% / 0.5), 0 10px 22px -10px hsl(var(--primary) / 0.75);
-    --glow-secondary: 0 0 28px hsl(var(--secondary) / 0.3);
-    --glow-accent:    0 0 28px hsl(var(--accent) / 0.3);
-
-    /* --- Motion: 3 easings, used everywhere. Consistency in timing
-           is as legible as consistency in spacing. --- */
-    --ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-    --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-    --dur-fast: 160ms;
-    --dur-base: 260ms;
-    --dur-slow: 480ms;
-    --transition-smooth: all var(--dur-base) var(--ease-out);
-
-    --sidebar-background: 222 26% 4%;
-    --sidebar-foreground: 210 20% 94%;
-    --sidebar-primary: 38 94% 58%;
-    --sidebar-primary-foreground: 30 40% 6%;
-    --sidebar-accent: 222 18% 11%;
-    --sidebar-accent-foreground: 210 20% 94%;
-    --sidebar-border: 222 16% 15%;
-    --sidebar-ring: 38 94% 58%;
-  }
+/* ------------------------------------------------------------------ *
+ * Type. One family, Anek Latin (Ek Type, Mumbai), split in two small
+ * files: display is locked to ExtraBold and keeps the width axis, text is
+ * locked to normal width and keeps the weight axis. The fallbacks borrow
+ * its metrics, so nothing moves when the real font arrives.
+ * ------------------------------------------------------------------ */
+@font-face {
+  font-family: "Anek";
+  src: url("./assets/fonts/anek-text.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Anek Display";
+  src: url("./assets/fonts/anek-display.woff2") format("woff2");
+  font-weight: 800;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Anek Fallback";
+  src: local("Arial"), local("Roboto"), local("Helvetica Neue");
+  ascent-override: 90%;
+  descent-override: 20%;
+  line-gap-override: 0%;
+  size-adjust: 98%;
+}
+@font-face {
+  font-family: "Anek Display Fallback";
+  src: local("Arial Black"), local("Roboto Black"), local("Arial Bold");
+  ascent-override: 92%;
+  descent-override: 20%;
+  line-gap-override: 0%;
+  size-adjust: 97%;
 }
 
 @layer base {
-  * {
-    @apply border-border;
+  :root {
+    --gutter: max(clamp(20px, 5vw, 72px), env(safe-area-inset-left), env(safe-area-inset-right));
+    --radius: 28px;
+    /* Above and below a section. The top always clears the fixed nav. */
+    --pad: clamp(88px, 14svh, 168px);
+    --pad-end: var(--pad);
+
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+    --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
   }
+
+  /* Four palettes, a new one each day (src/lib/theme.ts). In each: four light
+     surfaces and two dark ones, --raised for what floats over all of them, one
+     accent in two strengths (--strong on light, --glow on dark), and what the
+     small Vansh wears that day. */
+  /* Black, ivory and copper. */
+  :root, [data-theme="copper"] {
+    --paper: #faf8f4; --stone: #f1eee7; --clay: #e6e1d6; --tint: #ece8df;
+    --deep: #141312; --ink: #0b0b0a; --raised: #22201e;
+    --strong: #8f4320; --glow: #e8a37c;
+    --hoodie: #a9562c; --trim: #7f3d1c; --trousers: #d5cab8; --wheel: #e8a37c;
+    --him: url("./assets/mascot/copper.webp");
+  }
+  /* Oxblood and cream. */
+  [data-theme="oxblood"] {
+    --paper: #fbf8f3; --stone: #f3eee6; --clay: #e9e1d5; --tint: #f1e4df;
+    --deep: #2a0912; --ink: #14070a; --raised: #371019;
+    --strong: #7d1d33; --glow: #f2b9a5;
+    --hoodie: #7d1d33; --trim: #5c1224; --trousers: #b3a48c; --wheel: #f0c0a8;
+    --him: url("./assets/mascot/oxblood.webp");
+  }
+  /* Aubergine and lilac. */
+  [data-theme="lilac"] {
+    --paper: #faf8fb; --stone: #f2eff4; --clay: #e6e1ea; --tint: #ebe3f3;
+    --deep: #1c0f29; --ink: #0f0915; --raised: #281a37;
+    --strong: #5a2f8c; --glow: #d6baf5;
+    --hoodie: #6b3fa0; --trim: #4d2a78; --trousers: #a99f94; --wheel: #d8c0f4;
+    --him: url("./assets/mascot/lilac.webp");
+  }
+  /* White, black and vermilion. */
+  [data-theme="vermilion"] {
+    --paper: #ffffff; --stone: #f4f4f3; --clay: #e8e8e6; --tint: #efefee;
+    --deep: #111112; --ink: #09090a; --raised: #202022;
+    --strong: #b83210; --glow: #ff8a66;
+    --hoodie: #e2401b; --trim: #b22e10; --trousers: #d6d4cf; --wheel: #f4f2ee;
+    --him: url("./assets/mascot/vermilion.webp");
+  }
+
+  /* A world is a background, the only text colours allowed on it and its accent.
+     Text reads at 15:1 or better; src/test/contrast.test.ts holds that line. */
+  [data-world] {
+    --fg-2: color-mix(in srgb, var(--fg) 74%, var(--bg));
+    --line: color-mix(in srgb, var(--fg) 14%, var(--bg));
+    --fill: color-mix(in srgb, var(--fg) 8%, var(--bg));
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+  [data-world="paper"] { --bg: var(--paper); --fg: var(--ink); --accent: var(--strong); }
+  [data-world="stone"] { --bg: var(--stone); --fg: var(--ink); --accent: var(--strong); }
+  [data-world="clay"] { --bg: var(--clay); --fg: var(--ink); --accent: var(--strong); }
+  [data-world="tint"] { --bg: var(--tint); --fg: var(--ink); --accent: var(--strong); }
+  [data-world="deep"] { --bg: var(--deep); --fg: var(--paper); --accent: var(--glow); }
+  [data-world="ink"] { --bg: var(--ink); --fg: var(--paper); --accent: var(--glow); }
+
+  @media (max-width: 819px) { :root { --pad: 96px; --pad-end: 72px; } }
 
   html {
-    scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
-  }
-
-  /* Anchor offset so section titles never hide under the fixed nav */
-  section[id] {
-    scroll-margin-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    background: var(--ink);
+    scroll-padding-top: 88px;
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    background: var(--gradient-hero);
-    background-attachment: fixed;
-    font-feature-settings: "cv11", "ss01";
-    font-variant-ligatures: contextual;
-    text-rendering: optimizeLegibility;
-    font-optical-sizing: auto;
-    overflow-x: hidden;
+    @apply font-sans antialiased;
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+    line-height: 1.5;
+    color: var(--ink);
+    overflow-x: clip;
   }
 
-  /* Optical tightening — large type needs negative tracking to look set
-     rather than typed. This is the single biggest "premium" tell. */
-  h1, h2, h3, h4 {
-    letter-spacing: -0.028em;
-    text-wrap: balance;
-  }
-  p {
-    text-wrap: pretty;
+  /* Focused controls stay clear of the fixed nav; whole sections start at the
+     very top, because their own padding already clears it. */
+  section[id] { scroll-margin-top: -88px; }
+  :is(section, .gate__title):focus { outline: none; }
+
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  :focus-visible {
+    outline: 3px solid var(--fg, currentColor);
+    outline-offset: 3px;
   }
 
   ::selection {
-    background: hsl(var(--primary) / 0.25);
-    color: hsl(var(--primary-glow));
-  }
-
-  /* Scrollbar — thin, quiet, on-brand */
-  ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: hsl(var(--bg)); }
-  ::-webkit-scrollbar-thumb {
-    background: hsl(var(--border-strong));
-    border-radius: 99px;
-    border: 3px solid hsl(var(--bg));
-  }
-  @media (hover: hover) { ::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / 0.5); } }
-
-  :focus-visible {
-    outline: 2px solid hsl(var(--primary) / 0.7);
-    outline-offset: 3px;
-    border-radius: var(--radius-sm);
+    background: var(--strong);
+    color: var(--paper);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -186,328 +144,86 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
     }
   }
 }
 
-@property --spot {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
-
-/* ==================================================================
-   COMPONENT PRIMITIVES
-   ================================================================== */
-
 @layer components {
-
-  /* --- Layout shell: one container rule for the whole site --- */
-  .shell {
-    width: 100%;
+  .wrap {
+    width: min(100% - 2 * var(--gutter), 1320px);
     margin-inline: auto;
-    max-width: 78rem;
-    padding-inline: 1.25rem;
-  }
-  @media (min-width: 640px)  { .shell { padding-inline: 2rem; } }
-  @media (min-width: 1024px) { .shell { padding-inline: 3rem; } }
-
-  /* --- Section rhythm: every section uses this. No exceptions. --- */
-  .section {
-    position: relative;
-    padding-block: 5.5rem;
-  }
-  @media (min-width: 640px)  { .section { padding-block: 7rem; } }
-  @media (min-width: 1024px) { .section { padding-block: 9rem; } }
-
-  /* --- Backgrounds --- */
-  .grid-bg {
-    background-image:
-      linear-gradient(hsl(var(--primary) / 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--primary) / 0.045) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse at center, black 15%, transparent 70%);
-    -webkit-mask-image: radial-gradient(ellipse at center, black 15%, transparent 70%);
   }
 
-  .dot-bg {
-    background-image: radial-gradient(hsl(var(--primary) / 0.13) 1px, transparent 1px);
-    background-size: 26px 26px;
-    mask-image: radial-gradient(ellipse at center, black 5%, transparent 65%);
-    -webkit-mask-image: radial-gradient(ellipse at center, black 5%, transparent 65%);
+  .display {
+    font-family: "Anek Display", "Anek Display Fallback", sans-serif;
+    font-weight: 800;
+    font-stretch: 125%;
+    letter-spacing: -0.035em;
   }
 
-  .noise {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.035;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Section title. Wide on big screens, a little narrower on phones so lines
+     hold three words instead of two. */
+  .title {
+    font-family: "Anek Display", "Anek Display Fallback", sans-serif;
+    font-weight: 800;
+    font-stretch: 106%;
+    font-size: clamp(2.1rem, 0.8rem + 6.4vw, 6.75rem);
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+  }
+  @media (min-width: 820px) { .title { font-stretch: 125%; } }
+
+  .lead {
+    font-size: clamp(1.0625rem, 0.96rem + 0.55vw, 1.5rem);
+    line-height: 1.4;
+    color: var(--fg-2);
   }
 
-  /* --- Text treatments --- */
-  .text-gradient {
-    background: var(--gradient-text);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    transition: text-decoration-color 0.2s;
   }
+  @media (hover: hover) { .link:hover { text-decoration-color: currentColor; } }
 
-  /* Uppercase labels. Inter, not mono: monospace caps at 11px with wide
-     tracking was the least legible text on the page. 12px semibold with
-     moderate tracking reads cleanly and still looks like a label. */
-  .label {
-    font-family: 'Inter', system-ui, sans-serif;
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .kicker {
-    font-family: 'Inter', system-ui, sans-serif;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: hsl(var(--primary) / 0.9);
-  }
-
-  /* --- Surfaces --- */
-  .glass {
-    background: var(--gradient-card);
-    backdrop-filter: blur(16px) saturate(1.3);
-    -webkit-backdrop-filter: blur(16px) saturate(1.3);
-    border: 1px solid hsl(var(--border));
-  }
-
-  /* Spotlight layer: src/lib/spotlight.ts moves --mx/--my and flips
-     --spot; @property lets the glow fade instead of popping. */
-  .panel {
-    background:
-      radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%),
-        hsl(var(--primary) / calc(0.075 * var(--spot))), transparent 65%),
-      var(--gradient-card);
-    border: 1px solid hsl(var(--border));
-    border-radius: var(--radius-lg);
-    transition: border-color var(--dur-base) var(--ease-out),
-                transform    var(--dur-base) var(--ease-out),
-                box-shadow   var(--dur-base) var(--ease-out),
-                --spot       var(--dur-slow) var(--ease-out);
-  }
-  @media (hover: hover) { .panel:hover {
-    border-color: hsl(var(--border-strong));
-    box-shadow: var(--shadow-lg);
-  } }
-
-  /* Hairline gradient edge — the "lit from above" card look */
-  .panel-lit { position: relative; }
-  .panel-lit::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(160deg, hsl(0 0% 100% / 0.09), transparent 42%);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-            mask-composite: exclude;
-    pointer-events: none;
-  }
-
-  .glow-border { position: relative; }
-  .glow-border::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1px;
-    background: var(--gradient-primary);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-            mask-composite: exclude;
-    opacity: 0;
-    transition: opacity var(--dur-base) var(--ease-out);
-    pointer-events: none;
-  }
-  @media (hover: hover) { .glow-border:hover::before { opacity: 0.75; } }
-
-  /* ================================================================
-     BUTTONS — a strict three-tier hierarchy.
-     Rule: exactly ONE .btn-primary visible per viewport. Everything
-     else is secondary or ghost. This is what stops a page from
-     looking like a form.
-     ================================================================ */
-
+  /* The accent wipes in from the left on hover, and leaves to the right. */
   .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    font-size: 0.875rem;
+    gap: 0.6rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 1.75rem;
+    border-radius: 99px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 1.125rem;
     font-weight: 600;
-    line-height: 1;
+    line-height: 1.1;
     white-space: nowrap;
-    border-radius: 99px;
-    padding: 0.8125rem 1.375rem;
-    transition: transform var(--dur-fast) var(--ease-out),
-                background-color var(--dur-base) var(--ease-out),
-                border-color var(--dur-base) var(--ease-out),
-                color var(--dur-base) var(--ease-out),
-                box-shadow var(--dur-base) var(--ease-out);
-    cursor: pointer;
+    transition: transform 0.25s var(--ease-out), background-color 0.25s;
   }
-  .btn:active { transform: scale(0.975); }
-  /* The global focus ring squares off corners; keep the pill shape. */
-  .btn:focus-visible { border-radius: 99px; }
-
-  /* Fixed heights per size so icon / no-icon / bordered / borderless
-     buttons all line up when placed side by side. Border is always
-     present (transparent on primary) so box sizes match. */
-  .btn { min-height: 2.75rem; border: 1px solid transparent; }
-  .btn-sm { min-height: 2.25rem; }
-  .btn-lg { min-height: 3.25rem; }
-
-  /* Tier 1 — the single most important action */
-  .btn-primary {
-    background: var(--gradient-primary);
-    color: hsl(var(--primary-foreground));
-    box-shadow: var(--glow-primary);
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.5s var(--ease-out);
   }
-  @media (hover: hover) { .btn-primary:hover { box-shadow: var(--glow-primary-lg); } }
-
-  /* Tier 2 — real alternatives */
-  .btn-secondary {
-    background: hsl(var(--surface-2) / 0.7);
-    border: 1px solid hsl(var(--border-strong));
-    color: hsl(var(--foreground));
+  @media (max-width: 559px) { .btn { min-height: 3rem; padding-inline: 1.2rem; font-size: 1rem; gap: 0.5rem; } }
+  .btn--quiet { background: var(--fill); color: var(--fg); }
+  .btn--sm { min-height: 2.75rem; padding-inline: 1.25rem; font-size: 1rem; }
+  .btn:active { transform: scale(0.97); }
+  @media (hover: hover) {
+    .btn:not(.btn--quiet):hover::before { transform: none; transform-origin: left; }
+    .btn--quiet:hover { background: var(--line); }
   }
-  @media (hover: hover) { .btn-secondary:hover {
-    border-color: hsl(var(--primary) / 0.5);
-    background: hsl(var(--surface-2));
-  } }
-
-  /* Tier 3 — optional, low-commitment */
-  .btn-ghost {
-    background: transparent;
-    border: 1px solid transparent;
-    color: hsl(var(--muted-foreground));
-    padding-inline: 1rem;
-  }
-  @media (hover: hover) { .btn-ghost:hover {
-    color: hsl(var(--foreground));
-    background: hsl(var(--surface-2) / 0.6);
-  } }
-
-  .btn-sm { padding: 0.5625rem 1rem; font-size: 0.8125rem; }
-  .btn-lg { padding: 1rem 1.75rem; font-size: 0.9375rem; }
-
-  /* Arrow nudge on hover — one shared micro-interaction */
-  .btn .arrow { transition: transform var(--dur-base) var(--ease-out); }
-  @media (hover: hover) { .btn:hover .arrow { transform: translateX(3px); } }
-
-  /* --- Chip / tag --- */
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-    padding: 0.25rem 0.625rem;
-    border-radius: 0.4375rem;
-    background: hsl(var(--surface-3) / 0.85);
-    border: 1px solid hsl(var(--border-subtle));
-    color: hsl(var(--muted-foreground));
-    transition: color var(--dur-base) var(--ease-out),
-                border-color var(--dur-base) var(--ease-out);
-  }
-
-  .chip-accent {
-    background: hsl(var(--primary) / 0.09);
-    border-color: hsl(var(--primary) / 0.28);
-    color: hsl(var(--primary));
-  }
-
-  /* --- Live status pill --- */
-  .pill-live {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.375rem 0.8125rem;
-    border-radius: 99px;
-    border: 1px solid hsl(var(--primary) / 0.28);
-    background: hsl(var(--primary) / 0.07);
-    font-family: 'Inter', system-ui, sans-serif;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: hsl(var(--primary));
-  }
-
-  /* Horizontal scroll strips (mobile tab rails) — keep the swipe, lose
-     the scrollbar. A visible track under a pill row reads as a bug. */
-  .no-scrollbar {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
-  }
-
-  /* --- Marquee for the tech ticker --- */
-  .marquee-mask {
-    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-  }
-}
-
-@layer utilities {
-  .animate-float      { animation: float 7s var(--ease-in-out) infinite; }
-  .animate-blink      { animation: blink 1.05s step-end infinite; }
-  .animate-marquee    { animation: marquee 38s linear infinite; }
-  .animate-shimmer    { animation: shimmer 2.4s var(--ease-in-out) infinite; }
-  .animate-breathe    { animation: breathe 4.5s var(--ease-in-out) infinite; }
-
-  .pause-on-hover:hover * { animation-play-state: paused; }
-
-  /* Fluid type utilities bound to the token scale */
-  .t--1 { font-size: var(--step--1); }
-  .t-0  { font-size: var(--step-0); }
-  .t-1  { font-size: var(--step-1); }
-  .t-2  { font-size: var(--step-2); }
-  .t-3  { font-size: var(--step-3); }
-  .t-4  { font-size: var(--step-4); }
-  .t-5  { font-size: var(--step-5); }
-  .t-6  { font-size: var(--step-6); }
-
-  .tnum { font-variant-numeric: tabular-nums; }
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-12px); }
-}
-@keyframes blink {
-  0%, 50%   { opacity: 1; }
-  51%, 100% { opacity: 0; }
-}
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-@keyframes shimmer {
-  0%   { opacity: 0.35; transform: translateX(-100%); }
-  100% { opacity: 0;    transform: translateX(100%); }
-}
-@keyframes breathe {
-  0%, 100% { opacity: 0.5;  transform: scale(1); }
-  50%      { opacity: 0.85; transform: scale(1.06); }
 }
