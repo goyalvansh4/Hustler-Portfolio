@@ -15,7 +15,7 @@ import "@/styles/hero.css";
 const LETTERS = [
   { char: "V", foot: 0.16, says: "V is for Vansh, Software Developer at Digital Umbrella." },
   { char: "A", foot: 0.5, says: "A is for API. And the screen above it, and the database below." },
-  { char: "N", foot: 0.2, says: "N is for now: I’m building Ooulet, an e-commerce website builder." },
+  { char: "N", foot: 0.2, says: "N is for now: building Ooulet, mostly its backend, some frontend too." },
   { char: "S", foot: 0.52, says: "S is for shipped: eight products, all online." },
   { char: "H", foot: 0.2, says: "H is for Hustlers, the community I helped start." },
 ];

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { experience, profile, projects } from "@/data/profile";
-import { now, studentGuide } from "@/data/story";
+import { chapters, now, studentGuide } from "@/data/story";
 
 /* The assistant runs on a server and can't import the site's data, so its brief
    is written by hand. This keeps the two saying the same thing. */
@@ -22,6 +22,14 @@ describe("the assistant's brief", () => {
     expect(brief).toContain(profile.email);
     experience.forEach((job) => expect(brief).toContain(job.company));
     projects.forEach((p) => expect(brief).toContain(`${p.title} — ${bare(p.link)}`));
+  });
+
+  it("describes his work on Ooulet the way he does: the company's product, mostly backend, no mobile work", () => {
+    expect(brief).toContain("Digital Umbrella is the company; Ooulet (https://ooulet.com) is its product, an e-commerce website builder app");
+    expect(brief).toContain("mostly backend");
+    expect(brief).toContain("He does not do mobile app development");
+    const site = JSON.stringify([now, chapters, experience]) + readFileSync("index.html", "utf8");
+    expect(brief + site).not.toMatch(/android/i);
   });
 
   it("has every link on the site, and none that isn't on it", () => {
