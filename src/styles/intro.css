@@ -53,17 +53,16 @@ html:has(section:target) { overflow: visible; }
 }
 .stairs--years .stair { --down: (3 - var(--i)); width: calc(100% - 4% - var(--i) * var(--grow)); }
 .stair__label { font-size: clamp(1.5rem, min(5.4svh, 5.6vw), 3rem); font-stretch: 92%; line-height: 1; white-space: nowrap; transform-origin: left; transition: font-stretch 0.35s var(--ease-out), transform 0.35s var(--ease-out); }
-.stair__hint { display: none; font-size: 1.125rem; line-height: 1.25; opacity: 0; transform: translateX(-10px); transition: opacity 0.25s, transform 0.35s var(--ease-out); }
+.stair__hint { font-size: 1.125rem; line-height: 1.25; opacity: 0.78; transition: opacity 0.25s, transform 0.35s var(--ease-out); }
 .stair:focus-visible { outline-offset: -6px; }
-@media (min-width: 820px) { .stair__hint { display: block; } }
 @media (hover: hover) {
   .stair:hover { background: var(--strong); color: var(--paper); }
   .stair:hover .stair__label { font-stretch: 125%; transform: translateX(6px); }
-  .stair:hover .stair__hint { opacity: 1; transform: none; }
+  .stair:hover .stair__hint { opacity: 1; transform: translateX(6px); }
 }
 .stair:active, .stair:focus-visible { background: var(--strong); color: var(--paper); }
 .stair:focus-visible .stair__label { font-stretch: 125%; }
-.stair:focus-visible .stair__hint { opacity: 1; transform: none; }
+.stair:focus-visible .stair__hint { opacity: 1; }
 
 .stair__blink { z-index: 1; position: absolute; bottom: calc(100% - 6px); right: calc(var(--step-h) * 0.35); width: calc(var(--blink) * 0.86); transition: transform 0.4s var(--ease-spring); pointer-events: none; }
 .stair:nth-child(1) .stair__blink { width: calc(var(--blink) * 0.62); }
@@ -80,13 +79,15 @@ html:has(section:target) { overflow: visible; }
   .gate__name { font-size: 0.9375rem; }
   .gate__title { font-size: min(11.4vw, 4rem); line-height: 1; margin-top: 12px; white-space: nowrap; }
   .gate__lead { font-size: 1.0625rem; margin-top: 12px; max-width: 34ch; text-wrap: balance; }
+  .gate .stair { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
   .gate .stair__label { font-size: clamp(1.375rem, 3.1svh, 1.75rem); }
+  .gate .stair__hint { font-size: 0.9375rem; line-height: 1.15; white-space: nowrap; }
 }
 
 /* Phones held sideways: only the question and the answers fit. */
 @media (max-height: 520px) {
   .gate { --step-h: 13svh; --blink: 24svh; }
-  .gate__name, .gate__lead:not(.link) { display: none; }
+  .gate__name, .gate__lead:not(.link), .gate .stair__hint { display: none; }
   .gate__head { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 12px; }
   .gate__title { font-size: 13svh; margin: 0; }
 }
@@ -101,7 +102,7 @@ html:has(section:target) { overflow: visible; }
 /* ---------- The loader: a ring that opens onto the page ---------- */
 /* As wide as the window rather than the page: the scrollbar comes back before the
    ring opens, and nothing on it may move when that happens. */
-.story { --orbit: min(52vw, 32svh, 232px); --blink: calc(var(--orbit) * 0.42); right: auto; width: 100vw; justify-content: space-between; padding: clamp(20px, 4svh, 40px) var(--gutter); }
+.story { --orbit: min(62vw, 36svh, 280px); --blink: calc(var(--orbit) * 0.42); right: auto; width: 100vw; justify-content: space-between; padding: clamp(20px, 4svh, 40px) var(--gutter); }
 /* The ring is in the exact middle of the screen; he and the line hang off it. */
 .story__stage { position: absolute; inset: 0; display: grid; place-items: center; }
 
@@ -114,8 +115,9 @@ html:has(section:target) { overflow: visible; }
 .orbit .orbit__head { fill: var(--fg); stroke: var(--accent); stroke-width: 5; }
 .orbit__words { font-stretch: 125%; letter-spacing: 0; fill: var(--fg); will-change: transform; }
 .orbit__words [data-word="1"], .orbit .orbit__words circle { fill: var(--accent); }
-.orbit__words g { opacity: 0.22; transition: opacity 0.3s; }
-.orbit__words g[data-lit] { opacity: 1; }
+.orbit__words [data-word] { opacity: 0.34; }
+.orbit__words[data-top="0"] [data-word="0"], .orbit__words[data-top="1"] [data-word="1"] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .orbit__words[data-top="1"] { transform: rotate(180deg); } }
 /* The light behind it comes up with the number. */
 .orbit__glow { position: absolute; inset: -75%; width: 250%; height: 250%; max-width: none; color: var(--accent); opacity: calc(0.15 + var(--p) * 0.85); }
 /* Everything outside the opening, and the lid on it. Both are the colour of the
@@ -159,7 +161,6 @@ html:has(section:target) { overflow: visible; }
 @keyframes iris-jump { 30% { transform: translateY(6%); animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.6); } 100% { transform: translateY(-100svh); } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .orbit__words { animation: ring-turn 3.2s linear infinite; }
   .orbit { animation: ring-in 0.7s var(--ease-spring); }
   .orbit__wave { animation: ring-wave 0.8s var(--ease-out); }
   .orbit__sparks i { animation: spark 0.52s linear calc(var(--i) * -0.087s) infinite; }
@@ -167,7 +168,6 @@ html:has(section:target) { overflow: visible; }
   @keyframes ring-wave { from { opacity: 0.9; } to { opacity: 0; transform: scale(1.75); } }
   @keyframes spark { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(calc(var(--orbit) * (-0.2 - var(--i) * 0.03)), calc(var(--orbit) * (var(--i) * 0.045 - 0.09))) rotate(calc(24deg - var(--i) * 11deg)) scaleX(0.3); } }
   .story__line { animation: line-in 0.36s var(--ease-out); }
-  @keyframes ring-turn { to { transform: rotate(-360deg); } }
   @keyframes line-in { from { opacity: 0; transform: translateY(0.4em); } }
 }
 

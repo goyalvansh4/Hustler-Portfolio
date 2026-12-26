@@ -5,7 +5,7 @@
 
 @media screen and (prefers-reduced-motion: no-preference) {
   html[data-motion] [data-enter]:not([data-in]) { opacity: 0; }
-  html[data-motion] [data-enter="letters"]:not([data-in]) ~ .hopper { opacity: 0; }
+  html[data-motion] [data-enter="letters"]:not([data-in]) ~ :is(.hopper, .bubble) { opacity: 0; }
   html[data-motion] [data-in] { --wait: calc(var(--n, 0) * 85ms); }
 
   html[data-motion] [data-in][data-enter="rise"] { animation: enter-rise 0.85s var(--ease-out) var(--wait) backwards; }
@@ -25,6 +25,8 @@
   /* Big words he stands on: letter by letter, and then he drops in. */
   html[data-motion] [data-in][data-enter="letters"] > * { animation: enter-letter 0.8s var(--ease-spring) calc(var(--i) * var(--beat, 70ms)) backwards; }
   html[data-motion] [data-in][data-enter="letters"] ~ .hopper { animation: enter-drop 0.75s var(--ease-spring) 0.45s backwards; }
+
+  html[data-motion] [data-in][data-enter="letters"] ~ .bubble { animation: enter-pop 0.5s var(--ease-spring) 1.05s backwards; }
 
   /* The letter lands, he jumps on it, and the lines are drawn. */
   html[data-motion] [data-in][data-enter="letter"] { animation: enter-letter-lands 0.9s var(--ease-spring) var(--wait) backwards; }

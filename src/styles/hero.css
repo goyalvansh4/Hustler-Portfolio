@@ -3,22 +3,51 @@
 .hero__copy { padding-block: clamp(96px, 15svh, 150px) 26px; }
 .hero__title { font-size: clamp(2.05rem, min(5.6vw, 10.5svh), 5.75rem); font-stretch: 108%; line-height: 0.94; max-width: 17ch; }
 @media (min-width: 820px) { .hero__title { font-stretch: 125%; max-width: 20ch; } }
-.hero__lead { max-width: 44ch; margin-top: clamp(16px, 2.6svh, 28px); }
+/* Who he is, in three lines that read as sentences: a row each on upright
+   screens, side by side on wide ones. */
+.now { display: grid; margin-top: clamp(18px, 3.4svh, 36px); }
+.now__item { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px; height: 100%; padding: 11px 0 12px; border-top: 2px solid var(--line); }
+.now__item::before { content: ""; position: absolute; top: -2px; left: 0; width: 100%; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform 0.5s var(--ease-out); }
+.now__label, .now__detail { font-size: 0.9375rem; line-height: 1.3; color: var(--fg-2); }
+.now__label { grid-column: 1 / -1; }
+.now__name { grid-column: 1; font-size: 1.5rem; font-stretch: 106%; line-height: 1.12; letter-spacing: -0.025em; transition: color 0.25s; }
+.now__detail { grid-column: 1; }
+.now__arrow { grid-column: 2; grid-row: 2 / span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--fill); transition: background-color 0.25s, color 0.25s, transform 0.35s var(--ease-spring); }
+.now__item:is(:active, :focus-visible) .now__arrow { background: var(--accent); color: var(--bg); }
+@media (hover: hover) {
+  .now__item:hover::before { transform: none; transform-origin: left; }
+  .now__item:hover .now__name { color: var(--accent); }
+  .now__item:hover .now__arrow { background: var(--accent); color: var(--bg); transform: scale(1.08); }
+}
+@media (max-width: 699px) { .now { margin-top: 16px; } .now__item { padding: 8px 0 9px; } .now li:first-child .now__item { border-top: 0; } }
+/* Upright tablets have the height for it. */
+@media (min-width: 700px) and (max-width: 1079px) and (orientation: portrait) {
+  .now__item { padding-block: 18px 20px; }
+  .now__label, .now__detail { font-size: 1.125rem; }
+  .now__name { font-size: 2.25rem; }
+  .now__arrow { width: 56px; height: 56px; }
+}
+@media (min-width: 1080px), (min-width: 700px) and (orientation: landscape) {
+  .now { grid-template-columns: repeat(3, 1fr); column-gap: clamp(20px, 3vw, 44px); }
+  .now__item { align-content: start; padding: 14px 0 0; }
+  .now__name { font-size: clamp(1.25rem, 2.15vw, 2rem); margin-block: 2px 4px; }
+}
+@media (min-width: 1080px) { .now__label, .now__detail { font-size: 1.0625rem; } }
 .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(20px, 3.2svh, 36px); }
-/* Small laptops: the buttons move up beside the text, so the whole name fits. */
+/* Small laptops: the title gives up some height, so the whole name fits. */
 @media (min-width: 1080px) and (max-height: 860px) {
-  .hero__copy { display: grid; grid-template-columns: auto 1fr; column-gap: clamp(32px, 5vw, 80px); align-items: end; }
-  .hero__title { grid-column: 1 / -1; }
+  .hero__copy { padding-top: 92px; }
+  .hero__title { font-size: min(4.4vw, 8.4svh); }
 }
 
 /* Phones: no empty middle. The name follows the buttons, and the next section
    shows its edge below. */
 @media (max-width: 819px) and (orientation: portrait) {
   .hero { min-height: 0; }
-  .hero__copy { padding-block: clamp(104px, 14svh, 124px) 0; }
-  .hero__lead { margin-top: 18px; }
-  .hero__cta { margin-top: 26px; }
-  .hero .name-stage { margin-top: clamp(32px, 6.5svh, 64px); }
+  .hero__copy { padding-block: clamp(100px, 12.5svh, 124px) 0; }
+  .hero__title { font-size: min(8.4vw, 3.25rem); }
+  .hero__cta { margin-top: 18px; }
+  .hero .name-stage { margin-top: 90px; }
 }
 
 .no-hover { display: none; }
@@ -27,11 +56,19 @@
 /* Capitals only, so the letter box is trimmed to cap height and the word stands
    directly on the next section. */
 .name-stage { --blink: clamp(96px, 16svh, 136px); container-type: inline-size; position: relative; margin-top: auto; padding-top: calc(var(--blink) * 0.98); touch-action: pan-y; }
-.name-stage__hint { position: absolute; left: var(--gutter); bottom: calc(100% - var(--blink) * 0.98 + 14px); max-width: 15ch; font-size: 1rem; line-height: 1.3; color: var(--fg-2); transition: opacity 0.3s; }
-.name-stage__hint[data-done], .name-stage:has(.is-hopping) .name-stage__hint { opacity: 0; }
+.name-stage__edge { position: absolute; padding-inline: max(var(--gutter), (100cqi - 1320px) / 2); }
 @media (min-width: 560px) { .name-stage { --blink: clamp(104px, 19svh, 190px); } }
-@media (min-width: 820px) { .name-stage__hint { left: auto; right: max(var(--gutter), 50% - 660px); max-width: 17ch; font-size: 1.0625rem; } }
-@media (min-width: 1360px) { .name-stage__hint { max-width: none; } }
+
+/* What he says. The script puts it beside him, or above him on phones. */
+.bubble { position: absolute; z-index: 2; width: max-content; font-size: 1rem; line-height: 1.3; font-weight: 500; pointer-events: none; transition: opacity 0.2s; }
+.bubble:not([data-placed]), .name-stage:has(.is-hopping) .bubble { opacity: 0; }
+.bubble__in { position: relative; display: block; padding: 11px 16px 12px; border-radius: 20px; background: var(--deep); color: var(--paper); text-wrap: balance; }
+.bubble__in::after { content: ""; position: absolute; width: 14px; height: 14px; border-radius: 3px; background: inherit; transform: rotate(45deg); }
+.bubble[data-side="above"] { bottom: calc(100% + 6px); }
+.bubble[data-side="above"] .bubble__in::after { left: calc(var(--tail) - 7px); bottom: -5px; }
+.bubble:is([data-side="left"], [data-side="right"]) { top: calc(var(--blink) * 0.4); translate: 0 -50%; }
+.bubble[data-side="left"] .bubble__in::after { right: -5px; top: calc(50% - 7px); }
+.bubble[data-side="right"] .bubble__in::after { left: -5px; top: calc(50% - 7px); }
 .name-stage__row {
   display: flex;
   justify-content: space-between;

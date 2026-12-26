@@ -8,7 +8,7 @@ import "@/styles/intro.css";
 const TURN = 3200; // one full turn of the ring, and the least it takes to reach 100
 const SLOW_AFTER = 1600; // extra wait before we admit the network is slow
 const GIVE_UP = 9000; // open anyway: the words are already there
-const HOLD = 420; // long enough to see the 100
+const HOLD = 700; // long enough to see the 100 and read the word that lands with it
 const SPARKS = [0, 1, 2, 3, 4, 5];
 
 /* The loading screen. The number is honest: it never runs ahead of what has
