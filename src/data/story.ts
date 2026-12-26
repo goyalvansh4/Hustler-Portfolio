@@ -18,11 +18,11 @@ export const doors: { role: VisitorRole; label: string; hint: string; href: stri
 
 /* ------------------------------------------------------------------ *
  * What he does today, first thing on the page. Label and name read as one
- * sentence: "Building Ooulet".
+ * sentence: "Building the company’s product Ooulet.com".
  * ------------------------------------------------------------------ */
 export const now: { label: string; name: string; detail: string; href: string }[] = [
-  { label: "Currently a Software Developer at", name: "Digital Umbrella", detail: "Full stack, since April 2025", href: "#experience" },
-  { label: "Building", name: "Ooulet.com", detail: "Full e-commerce website builder app", href: OOULET },
+  { label: "Currently a Software Developer at", name: "Digital Umbrella", detail: "Mostly backend, frontend too", href: "#experience" },
+  { label: "Building the company’s product", name: "Ooulet.com", detail: "E-commerce website builder app", href: OOULET },
   { label: "Founding member at", name: "GoDevelopers", detail: "Where the Hustlers learn by shipping", href: gd("about") },
 ];
 
@@ -75,7 +75,7 @@ export const chapters: Chapter[] = [
     world: "tint",
     short: "Full stack",
     title: "Software Developer at Digital Umbrella",
-    body: "I’m building Ooulet, a full e-commerce website builder app: storefront UI, no-code editing tools, and the backend services both of them depend on.",
+    body: "I’m building the company’s product, Ooulet, an e-commerce website builder app. Most of my work is the backend: APIs, validation and access control. I build frontend too, from storefront UI to the no-code editing tools.",
     company: "Digital Umbrella",
   },
   {

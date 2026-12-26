@@ -108,11 +108,11 @@ export const experience: Role[] = [
     role: "Software Developer",
     period: "Apr 2025 — Present",
     location: "Roorkee, Uttarakhand",
-    stack: ["React", "Next.js", "TypeScript", "NestJS", "PostgreSQL"],
+    stack: ["NestJS", "PostgreSQL", "TypeScript", "React", "Next.js"],
     points: [
+      "Work mostly on the **backend of Ooulet**, the company’s e-commerce website builder app: clean module boundaries, validation, access control and APIs the frontend can rely on.",
       "Build and maintain **storefront UI** on a shared component and design-token layer, so new designs ship fast and stay consistent.",
       "Work on **no-code editing tools** that let non-technical users change layout, typography and colours without a developer or a redeploy.",
-      "Build **backend services** with clean module boundaries — validation, access control and APIs the frontend can rely on.",
     ],
   },
   {
