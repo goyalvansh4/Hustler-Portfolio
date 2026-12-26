@@ -1,6 +1,6 @@
 import type { Stage } from "@/components/blink/Blink";
 import type { StudentYear, VisitorRole } from "@/lib/visitor";
-import { gd } from "./site";
+import { gd, OOULET } from "./site";
 
 /** The surfaces in index.css. */
 export type World = "paper" | "stone" | "clay" | "tint" | "deep" | "ink";
@@ -9,11 +9,21 @@ export type World = "paper" | "stone" | "clay" | "tint" | "deep" | "ink";
  * The way in: who is visiting.
  * ------------------------------------------------------------------ */
 export const doors: { role: VisitorRole; label: string; hint: string; href: string }[] = [
-  { role: "recruiter", label: "Recruiter", hint: "Experience and resume", href: "#experience" },
-  { role: "client", label: "Client", hint: "What I can build for you", href: "#for-you" },
+  { role: "recruiter", label: "Recruiter", hint: "Experience, resume", href: "#experience" },
+  { role: "client", label: "Client", hint: "What I can build", href: "#for-you" },
   { role: "student", label: "Student", hint: "Pick your year", href: "#for-you" },
   { role: "developer", label: "Developer", hint: "Projects and stack", href: "#projects" },
   { role: "explorer", label: "Just looking", hint: "The whole page", href: "#home" },
+];
+
+/* ------------------------------------------------------------------ *
+ * What he does today, first thing on the page. Label and name read as one
+ * sentence: "Building Ooulet".
+ * ------------------------------------------------------------------ */
+export const now: { label: string; name: string; detail: string; href: string }[] = [
+  { label: "Currently a Software Developer at", name: "Digital Umbrella", detail: "Full stack, since April 2025", href: "#experience" },
+  { label: "Building", name: "Ooulet.com", detail: "Full e-commerce website builder app", href: OOULET },
+  { label: "Founding member at", name: "GoDevelopers", detail: "Where the Hustlers learn by shipping", href: gd("about") },
 ];
 
 /* ------------------------------------------------------------------ *
@@ -64,8 +74,8 @@ export const chapters: Chapter[] = [
     stage: 4,
     world: "tint",
     short: "Full stack",
-    title: "Full stack at Digital Umbrella",
-    body: "I work on Ooulet, a complete online store builder: storefront UI, no-code editing tools, and the backend services both of them depend on.",
+    title: "Software Developer at Digital Umbrella",
+    body: "I’m building Ooulet, a full e-commerce website builder app: storefront UI, no-code editing tools, and the backend services both of them depend on.",
     company: "Digital Umbrella",
   },
   {
@@ -74,7 +84,7 @@ export const chapters: Chapter[] = [
     world: "deep",
     short: "Come on in",
     title: "Now I help others start",
-    body: "I’m a founding member of GoDevelopers, where I review pull requests and help juniors ship to live products.",
+    body: "I’m a founding member of GoDevelopers, home of the Hustlers. I review pull requests and help juniors ship to live products.",
   },
 ];
 

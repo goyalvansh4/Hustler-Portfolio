@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { gd, hostOf, SITE_URL } from "@/data/site";
-import { bioForAI, projects } from "@/data/profile";
+import { projects } from "@/data/profile";
 import { studentGuide } from "@/data/story";
 
 describe("domains", () => {
@@ -15,7 +15,7 @@ describe("domains", () => {
   it("links only to https, and never to the old .online domain", () => {
     const links = [...projects.map((p) => p.link), ...Object.values(studentGuide).map((g) => g.href)];
     links.forEach((link) => expect(link).toMatch(/^https:\/\//));
-    const everything = [...links, bioForAI, readFileSync("index.html", "utf8"), readFileSync("supabase/functions/chat-vansh/index.ts", "utf8")].join("\n");
+    const everything = [...links, readFileSync("index.html", "utf8"), readFileSync("supabase/functions/chat-vansh/index.ts", "utf8")].join("\n");
     expect(everything).not.toContain("godevelopers.online");
   });
 

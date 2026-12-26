@@ -107,7 +107,7 @@ export const WelcomeGate = ({ onPick }: { onPick: (visitor: Visitor) => void }) 
   return (
     <div className="gate" data-world="ink" data-view={view} role="dialog" aria-modal="true" aria-labelledby="gate-title">
       <div className="gate__head">
-        <p className="gate__name">Vansh Gupta, full stack engineer</p>
+        <p className="gate__name">Vansh Gupta, Software Developer at Digital Umbrella</p>
         <p ref={title} id="gate-title" className="gate__title display" tabIndex={-1} key={view}>
           {view === "who" ? "Who’s visiting?" : "Which year?"}
         </p>
